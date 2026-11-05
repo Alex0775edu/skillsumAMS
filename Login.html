@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - SkillSum Attendance Management System</title>
+    
+    <!-- Meta & Favicons -->
+    <meta name="description" content="Sign in to your private SkillSum Attendance Management workspace - SkillSum Innovations">
+    <meta name="theme-color" content="#047857">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    
+    <!-- External Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fbfbf5 0%, #ecfdf5 50%, #f4f2ea 100%);
+            padding: 24px 16px;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #090e17 0%, #111827 50%, #032149 100%);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-surface, #ffffff);
+            border: 1px solid var(--border-light, #e2e8f0);
+            border-radius: var(--radius-lg, 16px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            padding: 38px 32px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .auth-logo {
+            height: 52px;
+            margin-bottom: 14px;
+            object-fit: contain;
+        }
+        .auth-title {
+            font-size: 1.48rem;
+            font-weight: 700;
+            color: var(--navy-900, #0f172a);
+            margin: 0 0 6px 0;
+            letter-spacing: -0.01em;
+        }
+        [data-theme="dark"] .auth-title {
+            color: #ffffff;
+        }
+        .auth-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light, #64748b);
+            margin: 0 0 20px 0;
+        }
+        .divider {
+            position: relative;
+            margin: 18px 0;
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-light, #94a3b8);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 38%;
+            height: 1px;
+            background: var(--border-light, #e2e8f0);
+        }
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+        .password-input-wrap {
+            position: relative;
+        }
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.95rem;
+        }
+        .password-toggle-btn:hover {
+            color: #047857;
+        }
+        .auth-alert {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .auth-alert.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .auth-alert.success {
+            display: block;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .auth-alert.info {
+            display: block;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+        .auth-footer-link {
+            display: block;
+            margin-top: 22px;
+            font-size: 0.88rem;
+            color: var(--text-muted, #475569);
+            text-decoration: none;
+        }
+        .auth-footer-link a {
+            color: #047857;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <a href="Login.html" title="SkillSum Innovations Home">
+            <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations" class="auth-logo">
+        </a>
+        <h1 class="auth-title">Welcome Back</h1>
+        <p class="auth-subtitle">SkillSum Attendance Management System &bull; Innovate. Build. Grow.</p>
+
+        <!-- Google Federated Sign-in -->
+        <button id="btn-google-login" class="btn btn-secondary btn-lg" style="width: 100%; margin-bottom: 2px;" onclick="signInWithGoogle()">
+            <i class="fab fa-google" style="color: #ea4335;"></i> Sign in with Google
+        </button>
+
+        <div class="divider">or sign in with email</div>
+
+        <!-- Feedback Alert Box -->
+        <div id="auth-alert" class="auth-alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleEmailLogin(event);" style="text-align: left;" novalidate>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label for="login-email" class="form-label">Email Address</label>
+                <div style="position: relative;">
+                    <input type="email" id="login-email" class="form-control" placeholder="name@example.com" autocomplete="email" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label for="login-password" class="form-label">Password</label>
+                <div class="password-input-wrap">
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" title="Show or hide password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 0.84rem;">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-muted, #475569); margin: 0;">
+                    <input type="checkbox" id="remember-me" style="accent-color: #047857;"> Remember me
+                </label>
+                <a href="javascript:void(0)" onclick="handleForgotPassword()" style="color: #047857; text-decoration: none; font-weight: 600;">
+                    Forgot password?
+                </a>
+            </div>
+
+            <button type="submit" id="btn-login" class="btn btn-primary btn-lg" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+            </button>
+        </form>
+
+        <!-- Navigation to Dedicated Register Page -->
+        <div class="auth-footer-link">
+            Don't have an account? <a href="Register.html" id="link-to-register">Register here</a>
+        </div>
+
+        <div style="margin-top: 24px; font-size: 0.74rem; color: var(--text-light, #94a3b8); border-top: 1px solid var(--border-light, #e2e8f0); padding-top: 16px;">
+            SkillSum Innovations &bull; <a href="https://skillsum.in" target="_blank" style="color: inherit;">skillsum.in</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config/app-config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const auth = (typeof SkillSumDB !== 'undefined' && SkillSumDB.getAuth) ? SkillSumDB.getAuth() : null;
+
+        // Remember Me auto-fill & redirect handling
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const savedEmail = localStorage.getItem('skillsum_remember_email');
+                if (savedEmail) {
+                    const emailInput = document.getElementById('login-email');
+                    const rememberCheckbox = document.getElementById('remember-me');
+                    if (emailInput) emailInput.value = savedEmail;
+                    if (rememberCheckbox) rememberCheckbox.checked = true;
+                }
+            } catch (e) {}
+
+            // Handle redirect result if user returned from Google redirect sign-in
+            if (typeof SkillSumAuth !== 'undefined' && SkillSumAuth.handleRedirectResult) {
+                await SkillSumAuth.handleRedirectResult(user => {
+                    showAlert('Signed in with Google! Loading your workspace...', 'success');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 300);
+                }, err => {
+                    showAlert(err.message, 'error');
+                });
+            }
+
+            // Auto-redirect to dashboard if already authenticated
+            if (auth) {
+                auth.onAuthStateChanged(user => {
+                    if (user) {
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+        });
+
+        function showAlert(message, type = 'error') {
+            const alertBox = document.getElementById('auth-alert');
+            if (!alertBox) {
+                alert(message);
+                return;
+            }
+            alertBox.className = 'auth-alert ' + type;
+            alertBox.textContent = message;
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            } else {
+                input.type = 'password';
+                if (icon) {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        }
+
+        async function handleEmailLogin(event) {
+            if (event) event.preventDefault();
+            const email = (document.getElementById('login-email').value || '').trim();
+            const password = document.getElementById('login-password').value || '';
+            const rememberMe = document.getElementById('remember-me').checked;
+
+            if (!email || !password) {
+                showAlert('Please enter both your email address and password.', 'error');
+                return;
+            }
+
+            if (!auth) {
+                showAlert('Authentication service is currently unavailable. Please verify your internet connection.', 'error');
+                return;
+            }
+
+            // Save or clear remembered email
+            try {
+                if (rememberMe) {
+                    localStorage.setItem('skillsum_remember_email', email);
+                } else {
+                    localStorage.removeItem('skillsum_remember_email');
+                }
+            } catch (e) {}
+
+            const btn = document.getElementById('btn-login');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+            }
+
+            try {
+                // Set persistence based on Remember Me
+                if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth.Auth) {
+                    const persistence = rememberMe 
+                        ? firebase.auth.Auth.Persistence.LOCAL 
+                        : firebase.auth.Auth.Persistence.SESSION;
+                    await auth.setPersistence(persistence);
+                }
+
+                await SkillSumAuth.loginWithEmail(email, password, user => {
+                    showAlert('Signed in successfully! Loading your personal workspace...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 300);
+                }, err => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In to Portal';
+                    }
+                    showAlert(err.message, 'error');
+                });
+            } catch (err) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In to Portal';
+                }
+                showAlert(SkillSumAuth.getFriendlyAuthError(err), 'error');
+            }
+        }
+
+        async function signInWithGoogle() {
+            showAlert('Connecting to Google Authentication...', 'info');
+            await SkillSumAuth.signInWithGoogle(user => {
+                showAlert('Authenticated successfully with Google! Loading your personal workspace...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 300);
+            }, err => {
+                showAlert(err.message || 'Google Sign-in failed.', 'error');
+            });
+        }
+
+        async function handleForgotPassword() {
+            const emailInput = document.getElementById('login-email');
+            let email = (emailInput ? emailInput.value.trim() : '');
+            if (!email) {
+                email = prompt('Enter your registered email address to receive a password reset link:');
+                if (email) email = email.trim();
+            }
+            if (!email) return;
+
+            showAlert('Sending branded password reset email...', 'info');
+            await SkillSumAuth.resetPassword(
+                email,
+                () => showAlert('Password reset link sent to ' + email + '. Please check your inbox.', 'info'),
+                err => showAlert(err.message, 'error')
+            );
+        }
+    </script>
+</body>
+</html>

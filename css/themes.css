@@ -1,0 +1,107 @@
+/* ==========================================================================
+   SkillSum Innovations - Attendance Management System
+   themes.css — Design Tokens & Theme Palettes (Light & Dark)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Brand Primary: SkillSum Emerald & Forest Green */
+  --primary-50: #ecfdf5;
+  --primary-100: #d1fae5;
+  --primary-200: #a7f3d0;
+  --primary-300: #6ee7b7;
+  --primary-400: #34d399;
+  --primary-500: #10b981;
+  --primary-600: #059669;
+  --primary-700: #047857;
+  --primary-800: #065f46;
+  --primary-900: #064e3b;
+  --primary-rgb: 4, 120, 87;
+
+  /* SkillSum Cream & Warm Ivory Nuance */
+  --cream-50: #fefdf9;
+  --cream-100: #fbfbf5;
+  --cream-200: #f5f4ea;
+  --cream-300: #ebe8d7;
+
+  /* Logo Navy / Deep Slate */
+  --navy-900: #032149;
+  --navy-800: #092c5c;
+  --navy-700: #123d77;
+  --navy-600: #1e5399;
+
+  /* Neutrals (Light Mode) */
+  --bg-page: #f8faf8;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-muted: #f1f5f2;
+  --border-light: #e5e9e6;
+  --border-focus: #059669;
+
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --text-inverse: #ffffff;
+
+  /* Status Tokens */
+  --status-present: #059669;
+  --status-present-bg: #ecfdf5;
+  --status-absent: #e11d48;
+  --status-absent-bg: #ffe4e6;
+  --status-late: #d97706;
+  --status-late-bg: #fef3c7;
+  --status-halfday: #0284c7;
+  --status-halfday-bg: #e0f2fe;
+  --status-leave: #7c3aed;
+  --status-leave-bg: #f3e8ff;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+
+  /* Dimensions */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+  --header-height: 70px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Dark Mode Variables */
+[data-theme="dark"] {
+  --bg-page: #090e17;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #1a2234;
+  --bg-muted: #1f293d;
+  --border-light: #28354b;
+  --border-focus: #10b981;
+
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-light: #94a3b8;
+
+  --cream-100: #131d2e;
+  --cream-200: #1b263b;
+
+  --status-present-bg: rgba(5, 150, 105, 0.2);
+  --status-absent-bg: rgba(225, 29, 72, 0.2);
+  --status-late-bg: rgba(217, 119, 6, 0.2);
+  --status-halfday-bg: rgba(2, 132, 199, 0.2);
+  --status-leave-bg: rgba(124, 58, 237, 0.2);
+
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 28px -5px rgba(0, 0, 0, 0.7);
+}
+

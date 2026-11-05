@@ -1,0 +1,94 @@
+# ==============================================================================
+# SkillSum Attendance Management System — .gitignore
+# Professional Git ignore rules for Enterprise Frontend, Node.js & Security
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Secrets & Environment Variables (NEVER COMMIT)
+# ------------------------------------------------------------------------------
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.pem
+*.key
+*.cert
+*.crt
+
+# Firebase Private Keys & Admin SDK Credentials
+*serviceAccountKey*.json
+*service-account*.json
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# ------------------------------------------------------------------------------
+# Dependencies
+# ------------------------------------------------------------------------------
+node_modules/
+jspm_packages/
+web_modules/
+
+# ------------------------------------------------------------------------------
+# Production Builds & Bundles
+# ------------------------------------------------------------------------------
+dist/
+build/
+out/
+.next/
+.nuxt/
+
+# ------------------------------------------------------------------------------
+# Testing, Coverage & Scratches
+# ------------------------------------------------------------------------------
+coverage/
+.nyc_output/
+*.lcov
+scratch/
+scratch*
+*.tmp
+
+# ------------------------------------------------------------------------------
+# Logs & Process Artifacts
+# ------------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ------------------------------------------------------------------------------
+# Operating System Artifacts
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# ------------------------------------------------------------------------------
+# IDEs & Code Editors
+# ------------------------------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# ------------------------------------------------------------------------------
+# Archives & Compressed Files (exclude temporary archives)
+# ------------------------------------------------------------------------------
+*.tar.gz
+*.rar
+*.7z
+

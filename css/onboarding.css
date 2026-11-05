@@ -1,0 +1,233 @@
+/* ==========================================================================
+   SkillSum Innovations - Attendance Management System
+   onboarding.css — Interactive Product Tour & Spotlight Onboarding
+   ========================================================================== */
+
+/* Fullscreen Dim Backdrop & Spotlight Box */
+.tour-overlay-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99990;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.tour-highlight-box {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 9999px rgba(9, 14, 23, 0.75), 0 0 24px rgba(4, 120, 87, 0.6);
+  border: 2px solid var(--primary-500);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 99991;
+}
+
+[data-theme="dark"] .tour-highlight-box {
+  box-shadow: 0 0 0 9999px rgba(3, 7, 18, 0.82), 0 0 24px rgba(16, 185, 129, 0.6);
+  border-color: #34d399;
+}
+
+/* Tour Tooltip Popover */
+.tour-popover {
+  position: absolute;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: 22px 24px;
+  pointer-events: auto;
+  z-index: 99995;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .tour-popover {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.5);
+}
+
+.tour-popover-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tour-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(4, 120, 87, 0.12);
+  color: var(--primary-700);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .tour-step-badge {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.tour-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  transition: color var(--transition-fast);
+}
+
+.tour-close-btn:hover {
+  color: var(--navy-900);
+}
+
+[data-theme="dark"] .tour-close-btn:hover {
+  color: #f9fafb;
+}
+
+.tour-popover-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .tour-popover-title {
+  color: #f9fafb;
+}
+
+.tour-popover-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.tour-progress-bar-track {
+  height: 4px;
+  background: var(--bg-body);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.tour-progress-bar-fill {
+  height: 100%;
+  background: var(--primary-600);
+  transition: width 0.3s ease;
+}
+
+.tour-popover-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tour-skip-link {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+}
+
+.tour-skip-link:hover {
+  color: var(--primary-700);
+}
+
+.tour-popover-nav {
+  display: flex;
+  gap: 8px;
+}
+
+/* Welcome Modal Styling */
+.welcome-modal-card {
+  max-width: 520px;
+  text-align: center;
+  padding: 36px 32px;
+}
+
+.welcome-logo {
+  height: 52px;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
+
+.welcome-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  margin-bottom: 8px;
+}
+
+[data-theme="dark"] .welcome-title {
+  color: #ffffff;
+}
+
+.welcome-role-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(4, 120, 87, 0.12);
+  color: var(--primary-700);
+  margin-bottom: 14px;
+}
+
+[data-theme="dark"] .welcome-role-badge {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.welcome-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.welcome-features-list {
+  text-align: left;
+  background: var(--bg-body);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 0.86rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.welcome-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .tour-highlight-box,
+  .tour-popover,
+  .tour-overlay-container {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+

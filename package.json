@@ -1,0 +1,36 @@
+{
+  "name": "skillsum-attendance-management-system",
+  "version": "2.4.0",
+  "description": "Enterprise Attendance Management System by SkillSum Innovations \u2014 Innovate. Build. Grow.",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "serve": "npx serve . -p 8080",
+    "server": "node backend/server.js",
+    "test": "node tests/unit/utils.test.js && node tests/unit/docs.test.js && node tests/unit/onboarding.test.js && node tests/unit/responsive-layout.test.js && node tests/unit/student-form-excel-import.test.js && node tests/unit/attendance-reports-flow.test.js && node tests/integration/attendance.test.js && node tests/integration/gmail-workspace.test.js && node tests/integration/universal-org.test.js && node tests/integration/attendance-workflow.test.js && node tests/integration/single-user-auth.test.js && node tests/integration/live-firebase-e2e.test.js && node tests/security/xss-rbac.test.js && node tests/security/phase3-security.test.js",
+    "test:unit": "node tests/unit/utils.test.js && node tests/unit/docs.test.js && node tests/unit/onboarding.test.js && node tests/unit/responsive-layout.test.js && node tests/unit/student-form-excel-import.test.js && node tests/unit/attendance-reports-flow.test.js",
+    "test:integration": "node tests/integration/attendance.test.js && node tests/integration/gmail-workspace.test.js && node tests/integration/universal-org.test.js && node tests/integration/attendance-workflow.test.js && node tests/integration/single-user-auth.test.js && node tests/integration/live-firebase-e2e.test.js",
+    "test:security": "node tests/security/xss-rbac.test.js && node tests/security/phase3-security.test.js",
+    "lint:js": "node --check js/utils.js js/auth.js js/docs.js js/onboarding.js js/firebase-config.js js/reports.js js/app.js backend/server.js",
+    "ci": "npm run lint:js && npm run test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skillsum-innovations/attendance-system.git"
+  },
+  "keywords": [
+    "attendance-system",
+    "school-management",
+    "pwa",
+    "firebase",
+    "skillsum",
+    "saas",
+    "education"
+  ],
+  "author": "SkillSum Innovations <info@skillsum.in> (https://skillsum.in)",
+  "license": "Proprietary",
+  "bugs": {
+    "url": "https://skillsum.in"
+  },
+  "homepage": "https://skillsum.in"
+}

@@ -1,0 +1,63 @@
+name: SkillSum CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  audit-and-test:
+    name: Code Quality, Security & Automated Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JavaScript Syntax Validation
+        run: |
+          node --check js/utils.js
+          node --check js/auth.js
+          node --check js/notifications.js
+          node --check js/firebase-config.js
+          node --check js/reports.js
+          node --check js/docs.js
+          node --check js/onboarding.js
+          node --check js/app.js
+          node --check config/app-config.js
+          node --check sw.js
+          node --check script.js
+          node --check backend/server.js
+
+      - name: Run Automated Unit, Integration & Security Tests
+        run: |
+          npm test
+
+      - name: Verify No Secrets Committed
+        run: |
+          if [ -f .env ]; then
+            echo "ERROR: .env file found in repository! Fails secret leak prevention."
+            exit 1
+          fi
+          echo "Secret check passed: No .env committed."
+
+      - name: Build Integrity Check
+        run: |
+          python3 -c "
+          import json, os
+          with open('manifest.json') as f:
+              json.load(f)
+          with open('database/firebase.rules.json') as f:
+              json.load(f)
+          assert os.path.exists('index.html')
+          assert os.path.exists('Login.html')
+          assert os.path.exists('css/styles.css')
+          print('All asset paths and JSON configurations valid!')
+          "
+
