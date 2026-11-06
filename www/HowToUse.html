@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use SkillSum Attendance - Comprehensive User Guide & FAQ</title>
+    
+    <!-- Meta & Favicons -->
+    <meta name="description" content="Official User Guide & How to Use SkillSum Attendance Management System. Step-by-step instructions, dashboard guides, student management, attendance recording, reports, and troubleshooting.">
+    <meta name="theme-color" content="#047857">
+    <link rel="icon" type="image/x-icon" href="images/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- External Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Application Stylesheets -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container" style="display: block; max-width: 1200px; margin: 0 auto; padding: 24px 20px;">
+        
+        <!-- Header Navigation Bar -->
+        <header style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--border-light); margin-bottom: 24px;">
+            <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+                <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations" style="height: 44px; object-fit: contain;">
+                <div>
+                    <div style="font-weight: 800; font-size: 1.25rem; color: var(--navy-900); line-height: 1.1;">SkillSum Attendance</div>
+                    <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">User Documentation</div>
+                </div>
+            </a>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="index.html" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+                <a href="About.html" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-info-circle"></i> About SkillSum
+                </a>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" onclick="toggleLocalTheme()" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-main);">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Documentation Header Bar & Search -->
+        <div class="docs-header-bar text-center">
+            <div class="about-badge"><i class="fas fa-book-reader"></i> Interactive Documentation</div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--navy-900); margin: 8px 0;">How to Use SkillSum Attendance</h1>
+            <p style="font-size: 1.05rem; color: var(--text-muted); max-width: 680px; margin: 0 auto;">
+                Learn how to manage students, record attendance and generate reports with simple step-by-step instructions.
+            </p>
+
+            <div class="docs-search-wrapper">
+                <i class="fas fa-search docs-search-icon"></i>
+                <input type="text" id="docs-search-input" class="docs-search-input" placeholder="Search guides, tutorials, or FAQs (e.g., 'export report', 'lock date', 'pending')...">
+            </div>
+            <div id="docs-search-counter" style="font-size: 0.85rem; font-weight: 600; color: var(--primary-600); margin-top: 8px;"></div>
+        </div>
+
+        <!-- Interactive Guided Tour Spotlight Banner -->
+        <div class="card" style="margin-bottom: 24px; padding: 22px 26px; background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(4, 120, 87, 0.08) 100%); border-left: 4px solid var(--primary-600);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">
+                        <i class="fas fa-compass" style="color: var(--primary-600);"></i> Guided Interactive Product Tour
+                    </h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+                        Step-by-step contextual spotlight tour directly in the interface. Tailored to your active role.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="SkillSumOnboarding.restartTour('admin')">
+                        <i class="fas fa-play"></i> Start Full Tour
+                    </button>
+                    <button class="btn btn-secondary" onclick="SkillSumOnboarding.replayModule('attendance')">
+                        <i class="fas fa-calendar-check"></i> Attendance Tour
+                    </button>
+                    <button class="btn btn-secondary" onclick="SkillSumOnboarding.replayModule('students')">
+                        <i class="fas fa-user-graduate"></i> Students Tour
+                    </button>
+                    <button class="btn btn-secondary" onclick="SkillSumOnboarding.replayModule('reports')">
+                        <i class="fas fa-file-invoice"></i> Reports Tour
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="docs-category-nav">
+            <button class="docs-cat-btn active" data-category="all"><i class="fas fa-th-large"></i> All Topics</button>
+            <button class="docs-cat-btn" data-category="getting-started"><i class="fas fa-play-circle"></i> Getting Started</button>
+            <button class="docs-cat-btn" data-category="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            <button class="docs-cat-btn" data-category="students"><i class="fas fa-user-graduate"></i> Students</button>
+            <button class="docs-cat-btn" data-category="attendance"><i class="fas fa-calendar-check"></i> Attendance</button>
+            <button class="docs-cat-btn" data-category="reports"><i class="fas fa-file-invoice"></i> Reports</button>
+            <button class="docs-cat-btn" data-category="leaves"><i class="fas fa-calendar-minus"></i> Leaves & Holidays</button>
+            <button class="docs-cat-btn" data-category="roles"><i class="fas fa-user-shield"></i> Roles & RBAC</button>
+            <button class="docs-cat-btn" data-category="settings"><i class="fas fa-sliders-h"></i> Settings</button>
+            <button class="docs-cat-btn" data-category="troubleshooting"><i class="fas fa-wrench"></i> Troubleshooting</button>
+            <button class="docs-cat-btn" data-category="faq"><i class="fas fa-question-circle"></i> FAQs</button>
+        </div>
+
+        <!-- Documentation Layout Grid -->
+        <div class="docs-layout-grid">
+            
+            <!-- Sticky Table of Contents Sidebar -->
+            <aside class="docs-toc-sidebar">
+                <div class="docs-toc-title"><i class="fas fa-list-ul"></i> On This Page</div>
+                <ul class="docs-toc-list">
+                    <li><a href="#guide-getting-started" class="docs-toc-link">1. Getting Started</a></li>
+                    <li><a href="#guide-dashboard" class="docs-toc-link">2. Dashboard Guide</a></li>
+                    <li><a href="#guide-students" class="docs-toc-link">3. Student Management</a></li>
+                    <li><a href="#guide-attendance" class="docs-toc-link">4. Attendance Recording</a></li>
+                    <li><a href="#guide-reports" class="docs-toc-link">5. Reports & Exports</a></li>
+                    <li><a href="#guide-leaves" class="docs-toc-link">6. Leaves & Holidays</a></li>
+                    <li><a href="#guide-roles" class="docs-toc-link">7. User Roles & RBAC</a></li>
+                    <li><a href="#guide-settings" class="docs-toc-link">8. Settings & Profile</a></li>
+                    <li><a href="#guide-troubleshooting" class="docs-toc-link">9. Troubleshooting</a></li>
+                    <li><a href="#guide-faq" class="docs-toc-link">10. Frequently Asked Questions</a></li>
+                </ul>
+
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light); font-size: 0.8rem; color: var(--text-muted);">
+                    Need direct help?<br>
+                    <a href="mailto:info@skillsum.in" style="font-weight: 600; color: var(--primary-600);"><i class="fas fa-envelope"></i>aaditya0775@gmail.com</a>
+                </div>
+            </aside>
+
+            <!-- Main Documentation Content Articles -->
+            <main>
+
+                <!-- SECTION A: GETTING STARTED -->
+                <article class="guide-article-card" id="guide-getting-started" data-category="getting-started">
+                    <span class="feature-pill-badge">Section 1</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Getting Started with SkillSum Attendance</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        SkillSum Attendance is accessible from any modern web browser and can be installed locally as a Progressive Web Application.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">1</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Open the Portal</h4>
+                                <p class="guide-step-text">Navigate to your institutional portal URL (e.g. <code>index.html</code>). The application shell will load instantly using cached service worker assets.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">2</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Access the Login Page</h4>
+                                <p class="guide-step-text">Click the <strong>"Sign In"</strong> button in the top navigation bar or go directly to <code>Login.html</code>. You will see the official SkillSum Innovations sign-in screen.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">3</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Authenticate or Register</h4>
+                                <p class="guide-step-text">Sign in using your registered email address and password. New users can click <strong>"Create Free Account"</strong> to register.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">4</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Instant Private Workspace</h4>
+                                <p class="guide-step-text">Registration is 100% free with immediate access. Every account receives its own private workspace partitioned by Firebase UID, ensuring your student and attendance records remain strictly private.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">5</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Secure Sign Out</h4>
+                                <p class="guide-step-text">When your administrative session is finished, click the profile avatar or <strong>"Sign Out"</strong> to invalidate session tokens and protect student records.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-callout guide-callout-tip">
+                        <i class="fas fa-lightbulb" style="font-size: 1.2rem; color: var(--primary-600);"></i>
+                        <div><strong>Pro-Tip:</strong> Click the <strong>"Install App"</strong> button in the navbar to install SkillSum Attendance on your home screen or desktop taskbar for one-click access.</div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION B: DASHBOARD GUIDE -->
+                <article class="guide-article-card" id="guide-dashboard" data-category="dashboard">
+                    <span class="feature-pill-badge">Section 2</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Executive Dashboard Guide</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        The dashboard offers a high-level operational overview of attendance health across your entire institution.
+                    </p>
+
+                    <div class="domains-grid" style="margin: 20px 0;">
+                        <div class="domain-card" style="padding: 16px;">
+                            <div style="font-weight: 700; color: var(--navy-900);"><i class="fas fa-users" style="color: var(--primary-600);"></i> Total Students</div>
+                            <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Total number of students actively registered in the directory across all classes.</p>
+                        </div>
+
+                        <div class="domain-card" style="padding: 16px;">
+                            <div style="font-weight: 700; color: #059669;"><i class="fas fa-check-circle"></i> Present Today</div>
+                            <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Students confirmed present in classroom registers for the current date session.</p>
+                        </div>
+
+                        <div class="domain-card" style="padding: 16px;">
+                            <div style="font-weight: 700; color: #dc2626;"><i class="fas fa-times-circle"></i> Absent Today</div>
+                            <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Students marked absent without prior approved leave notice.</p>
+                        </div>
+
+                        <div class="domain-card" style="padding: 16px;">
+                            <div style="font-weight: 700; color: #d97706;"><i class="fas fa-clock"></i> Late Arrivals</div>
+                            <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Students arriving after the designated morning bell or session start.</p>
+                        </div>
+                    </div>
+
+                    <h4 style="font-weight: 700; color: var(--navy-900); margin-top: 20px;">Interpreting Defaulter Alerts</h4>
+                    <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6;">
+                        Students with cumulative attendance falling below the institutional threshold (e.g. <strong>75%</strong>) are automatically flagged in the <strong>Low Attendance Alerts</strong> table. 
+                        Administrators can click directly on a defaulter's profile to inspect session-by-session records or dispatch alerts to parents.
+                    </p>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION C: STUDENT MANAGEMENT GUIDE -->
+                <article class="guide-article-card" id="guide-students" data-category="students">
+                    <span class="feature-pill-badge">Section 3</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Student Directory Management</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Maintain complete, accurate student records with full CRUD, search, filter, and bulk import/export capabilities.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">1</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Adding a Student</h4>
+                                <p class="guide-step-text">Navigate to <strong>Students Directory</strong> and click <strong>"+ Add New Student"</strong>. Fill in the student's Full Name, Roll Number, Class / Division, and Guardian contact info.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">2</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Roll Number Uniqueness Rule</h4>
+                                <p class="guide-step-text">Every student must have a unique Roll Number within your institution. The system automatically verifies roll numbers and prevents duplicates.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">3</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Bulk CSV Import</h4>
+                                <p class="guide-step-text">To onboard an entire classroom at once, click <strong>"Bulk Import"</strong> and select a <code>.csv</code> file with columns: <code>Name, RollNo, Class, Email, Phone</code>.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">4</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Safe Deletion</h4>
+                                <p class="guide-step-text">Deleting a student requires confirmation. Deleting a student removes their active enrollment while retaining previous historical audit logs.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-callout guide-callout-warning">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem; color: #f59e0b;"></i>
+                        <div><strong>Tip:</strong> You have full control over your private workspace. You can add, edit, and manage all member profiles, classes, and attendance records anytime.</div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION D: ATTENDANCE RECORDING -->
+                <article class="guide-article-card" id="guide-attendance" data-category="attendance">
+                    <span class="feature-pill-badge">Section 4</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Smart Attendance Recording & Date Locking</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Record classroom attendance in seconds using one-touch status toggles and bulk operations.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">1</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Select Class, Date & Session</h4>
+                                <p class="guide-step-text">Choose the target Class (e.g. "Class 10-A"), the calendar date, and the session (Morning or Afternoon).</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">2</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Status Definitions</h4>
+                                <p class="guide-step-text">
+                                    <strong>P (Present):</strong> Student attended full session.<br>
+                                    <strong>A (Absent):</strong> Unexcused non-attendance.<br>
+                                    <strong>L (Late):</strong> Arrived tardy (weighted as 0.5 present in calculations).<br>
+                                    <strong>Lv (Leave):</strong> Approved medical or personal absence.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">3</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">One-Click Bulk Marking</h4>
+                                <p class="guide-step-text">Click <strong>"Mark All Present"</strong> to set all enrolled students to Present, then manually change individual absentees or late arrivals.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">4</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Save & Cloud Sync</h4>
+                                <p class="guide-step-text">Click <strong>"Save Attendance"</strong>. The system saves records to local offline cache immediately and syncs with Firebase Realtime Database.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">5</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Attendance Locking</h4>
+                                <p class="guide-step-text">Administrators can click <strong>"Lock Date"</strong> to freeze records. Once locked, records cannot be edited by teachers, preventing retroactive tampering.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION E: REPORTS & EXPORTS -->
+                <article class="guide-article-card" id="guide-reports" data-category="reports">
+                    <span class="feature-pill-badge">Section 5</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Reports & Data Export Guide</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Generate comprehensive attendance documentation formatted for administrative meetings, compliance audits, and parent notices.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">1</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Report Scope Filtering</h4>
+                                <p class="guide-step-text">Choose between <strong>Daily Summary</strong>, <strong>Weekly Trends</strong>, <strong>Monthly Overview</strong>, or a <strong>Custom Date Range</strong>. Filter by entire institution, specific class, or individual student.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">2</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Official Branded PDF Export</h4>
+                                <p class="guide-step-text">Click <strong>"Export as PDF"</strong>. The system formats an official document complete with the SkillSum Innovations logo, institution title, student roster, statistics summary, and signature block.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">3</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Excel & CSV Spreadsheets</h4>
+                                <p class="guide-step-text">Click <strong>"Export as Excel"</strong> (.xlsx) or <strong>"Export as CSV"</strong> to analyze attendance figures in Microsoft Excel, Google Sheets, or institutional data warehouses.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION F: LEAVES & HOLIDAYS -->
+                <article class="guide-article-card" id="guide-leaves" data-category="leaves">
+                    <span class="feature-pill-badge">Section 6</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Leaves & Academic Holiday Calendar</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Accurate attendance tracking requires accounting for institutional holidays and approved medical or personal student leaves.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">1</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Submitting Leave Requests</h4>
+                                <p class="guide-step-text">Select the student, date range, and reason (e.g., "Medical Leave", "Family Emergency") under <strong>Leaves & Holidays</strong>.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">2</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Admin Approval Workflow</h4>
+                                <p class="guide-step-text">Administrators can approve or reject pending leave requests. Once approved, the student's status during those dates is marked as <code>leave</code>.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">3</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Holiday Impact on Attendance Calculations</h4>
+                                <p class="guide-step-text">Scheduled academic holidays are automatically deducted from the total required operational days, ensuring students' attendance percentages are not unfairly reduced.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION G: USER ROLES GUIDE -->
+                <article class="guide-article-card" id="guide-roles" data-category="roles">
+                    <span class="feature-pill-badge">Section 7</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">User Roles & Permission Boundaries</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        SkillSum Attendance provides private, UID-isolated cloud workspaces ensuring complete data privacy and security.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number" style="background: var(--navy-900);">SA</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Super Admin</h4>
+                                <p class="guide-step-text">Full root permissions across the system. Can approve and assign roles to Admins and Teachers, execute full database disaster recovery backups, manage multi-tenant institutions, and unlock locked attendance dates.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number" style="background: var(--primary-700);">A</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Institution Admin</h4>
+                                <p class="guide-step-text">Manages student enrollments, marks daily attendance, approves teacher accounts, locks daily attendance registers, reviews leaves, and downloads official reports within their assigned institution.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number" style="background: var(--primary-500);">T</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Teacher</h4>
+                                <p class="guide-step-text">Records daily attendance for assigned classes on open dates. Has read-only access to student lists and reports. Cannot modify locked past registers or alter student profiles.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION H: SETTINGS & PROFILE GUIDE -->
+                <article class="guide-article-card" id="guide-settings" data-category="settings">
+                    <span class="feature-pill-badge">Section 8</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">System Settings & Data Recovery</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Configure academic years, customize defaulter thresholds, and create offline backups.
+                    </p>
+
+                    <div class="guide-step-group">
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">1</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Institution Profile</h4>
+                                <p class="guide-step-text">Enter your School / Academy Name and current Academic Year (e.g. "2026-2027"). These settings automatically reflect on exported PDF headers.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">2</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Defaulter Threshold</h4>
+                                <p class="guide-step-text">Configure the minimum required attendance percentage (e.g. 75%, 80%). The dashboard will dynamically update defaulter alerts based on this setting.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step-item">
+                            <div class="guide-step-number">3</div>
+                            <div class="guide-step-content">
+                                <h4 class="guide-step-title">Download Full Backup</h4>
+                                <p class="guide-step-text">Click <strong>"Download Full Backup"</strong> to generate a timestamped JSON archive of your entire database for safekeeping.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION I: TROUBLESHOOTING -->
+                <article class="guide-article-card" id="guide-troubleshooting" data-category="troubleshooting">
+                    <span class="feature-pill-badge">Section 9</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">Troubleshooting Practical Issues</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Quick solutions for common operational and connection scenarios.
+                    </p>
+
+                    <div class="table-responsive" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Observed Issue</th>
+                                    <th>Underlying Cause</th>
+                                    <th>Recommended Fix</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Account Registration & Access</strong></td>
+                                    <td>New user registered via Gmail or email.</td>
+                                    <td>Access is granted instantly with immediate personal workspace provisioning.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Attendance Not Modifiable</strong></td>
+                                    <td>The attendance date was locked by an Administrator.</td>
+                                    <td>You can unlock any past date directly from the attendance toolbar whenever needed.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Offline Indicator Active</strong></td>
+                                    <td>Device is currently disconnected from internet.</td>
+                                    <td>Continue marking attendance normally. Records are cached locally and will automatically sync once online.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Duplicate Roll Number Error</strong></td>
+                                    <td>A student with that roll number already exists.</td>
+                                    <td>Ensure roll numbers are distinct for every student in the institution.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>PDF Export Fails to Render</strong></td>
+                                    <td>Browser blocking popup or print preview.</td>
+                                    <td>Allow popups for this domain in browser permissions or check internet connectivity for remote font rendering.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SECTION J: FREQUENTLY ASKED QUESTIONS (15+ FAQs) -->
+                <article class="guide-article-card" id="guide-faq" data-category="faq">
+                    <span class="feature-pill-badge">Section 10</span>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--navy-900); margin-bottom: 8px;">Frequently Asked Questions (FAQ)</h2>
+                    <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                        Answers to common questions regarding SkillSum Attendance features, permissions, and security.
+                    </p>
+
+                    <div class="faq-accordion-group" id="docs-faq-container">
+                        
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>1. What is SkillSum Attendance Management System?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                SkillSum Attendance is a cloud-synced Progressive Web Application engineered by SkillSum Innovations. It provides educational institutions with automated attendance recording, student directories, real-time analytics, tamper-resistant date locking, and multi-format reports.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>2. Who can use this application?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Schools, colleges, universities, coaching academies, and corporate training divisions looking to digitize paper registers, prevent retroactive record tampering, and automate attendance compliance.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>3. Is SkillSum Attendance mobile friendly?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Yes. The interface is engineered with a mobile-first responsive layout that adapts seamlessly to smartphones, tablets, and desktop workstations. It can also be installed as a PWA app.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>4. How do I add new students to the system?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Authorized Administrators can go to the Students Directory tab and click "+ Add New Student" to enter individual details, or click "Bulk Import" to upload a CSV spreadsheet with hundreds of students at once.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>5. How do I mark daily attendance?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Open the Smart Attendance tab, select your class, date, and session (Morning or Afternoon), then toggle P (Present), A (Absent), L (Late), or Lv (Leave) for each student. Click "Save Attendance" when finished.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>6. Can I edit past attendance records?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Records on open dates can be edited by authorized staff. However, once an Administrator locks a date using the "Lock Date" security button, records on that date are immutable and cannot be altered by teaching staff.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>7. What does "Low Attendance Defaulter" mean?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                A defaulter is any student whose cumulative attendance percentage falls below the institution's minimum threshold (configurable in Settings, default: 75%). The system highlights these students with red warning badges on the dashboard and reports.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>8. What export formats are supported?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                The system supports official PDF reports (with SkillSum branding and letterhead), Microsoft Excel (.xlsx) workbooks, comma-separated CSV files, and native browser print previews.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>9. Can teachers add or delete students?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Yes! You have full administrative ownership within your private workspace to add, edit, or remove member profiles at any time.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>10. How does private workspace isolation work?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Every user has their own private cloud workspace associated with their Firebase UID. Your members, attendance records, branches, and settings are completely private to your account.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>11. What happens when a new user registers?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Registration is 100% free with immediate access. As soon as you register using Gmail or email, your account is instantly verified and provisioned with its own private cloud workspace. No administrator approval, invitation code, or subscription payment is required.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>12. How does leave management work?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                When a student submits a leave application under Leaves & Holidays and it is approved by an Admin, that student is automatically registered as "leave" during attendance calculations, avoiding unexcused absence penalties.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>13. Does the application work offline?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Yes. The application uses service worker caching and local storage fallbacks. If internet connectivity drops, you can continue viewing records and marking attendance offline; records sync with the cloud database once reconnected.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>14. How is student information protected?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                Student data is protected by Firebase security rules requiring authenticated tokens (unauthenticated access returns HTTP 401 Unauthorized), multi-tenant isolation, HTML entity sanitization against XSS, and rate limiting against API abuse.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question-btn">
+                                <span>15. How can I contact SkillSum Innovations?</span>
+                                <i class="fas fa-chevron-down faq-chevron"></i>
+                            </button>
+                            <div class="faq-answer-body">
+                                You can visit our official website at <a href="https://skillsum.in" target="_blank">skillsum.in</a>, follow us on Instagram at <a href="https://instagram.com/skillsum.inn" target="_blank">@skillsum.inn</a>, watch tutorials on YouTube at <a href="https://youtube.com/@skillsum-in" target="_blank">@skillsum-in</a>, or email us at <code>info@skillsum.in</code>.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="docs-feedback-card">
+                        <div class="docs-feedback-title">Was this section helpful?</div>
+                        <div class="docs-feedback-btns">
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, true)"><i class="fas fa-thumbs-up"></i> Yes</button>
+                            <button class="docs-vote-btn" onclick="SkillSumDocs.voteHelpful(this, false)"><i class="fas fa-thumbs-down"></i> No</button>
+                        </div>
+                    </div>
+                </article>
+
+            </main>
+        </div>
+
+        <!-- Floating Back to Top Button -->
+        <button class="docs-back-to-top" id="docs-back-to-top" aria-label="Back to Top">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+
+        <!-- Brand Footer -->
+        <footer style="text-align: center; padding: 36px 20px; border-top: 1px solid var(--border-light); margin-top: 40px;">
+            <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations" style="height: 38px; margin-bottom: 12px; object-fit: contain;">
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--navy-900);">SkillSum Innovations</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px;">Innovate. Build. Grow. &bull; Building Mastery & Success.</div>
+
+            <div class="social-links-bar">
+                <a href="https://skillsum.in" target="_blank" rel="noopener noreferrer" class="social-pill-link">
+                    <i class="fas fa-globe" style="color: var(--primary-600);"></i> skillsum.in
+                </a>
+                <a href="https://instagram.com/skillsum.inn" target="_blank" rel="noopener noreferrer" class="social-pill-link">
+                    <i class="fab fa-instagram" style="color: #e1306c;"></i> @skillsum.inn
+                </a>
+                <a href="https://youtube.com/@skillsum-in" target="_blank" rel="noopener noreferrer" class="social-pill-link">
+                    <i class="fab fa-youtube" style="color: #ff0000;"></i> @skillsum-in
+                </a>
+            </div>
+
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 24px;">
+                &copy; SkillSum Innovations. All Rights Reserved. &bull; SkillSum Attendance Management System v2.1.0
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/docs.js"></script>
+    <script src="js/onboarding.js"></script>
+    <script>
+        function toggleLocalTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('skillsum_theme', next);
+            const icon = document.querySelector('#theme-toggle-btn i');
+            if (icon) {
+                icon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('skillsum_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            const icon = document.querySelector('#theme-toggle-btn i');
+            if (icon) {
+                icon.className = saved === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        });
+    </script>
+</body>
+</html>
+

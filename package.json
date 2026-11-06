@@ -1,7 +1,7 @@
 {
   "name": "skillsum-attendance-management-system",
   "version": "2.4.0",
-  "description": "Enterprise Attendance Management System by SkillSum Innovations \u2014 Innovate. Build. Grow.",
+  "description": "Enterprise Attendance Management System by SkillSum Innovations — Innovate. Build. Grow.",
   "main": "index.html",
   "scripts": {
     "start": "python -m http.server 8080",
@@ -32,5 +32,14 @@
   "bugs": {
     "url": "https://skillsum.in"
   },
-  "homepage": "https://skillsum.in"
+  "homepage": "https://skillsum.in",
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^7.5.0",
+    "@capacitor/android": "^7.6.10",
+    "@capacitor/core": "^7.6.10"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.10",
+    "esbuild": "^0.28.2"
+  }
 }

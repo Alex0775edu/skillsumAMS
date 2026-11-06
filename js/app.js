@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SkillSum Innovations - Attendance Management System
  * Core Application Controller, UI Engine & RBAC State Machine
  */
@@ -3075,26 +3075,48 @@ const SkillSumApp = (function() {
 
   // PWA Support
   let deferredPrompt;
-  function initPWA() {
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
-          console.log('[SkillSum AMS] PWA Service Worker Registered', reg.scope);
-        }).catch(err => {
-          console.warn('[SkillSum AMS] Service Worker registration failed:', err);
-        });
-      });
-    }
+  // PWA Support
 
+function initPWA() {
+  // Detect Capacitor native Android/iOS app
+  const isNativeApp =
+    window.Capacitor?.isNativePlatform?.() === true;
+
+  // Service Worker: Web/PWA only
+  if (!isNativeApp && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => {
+          console.log(
+            '[SkillSum AMS] PWA Service Worker Registered',
+            reg.scope
+          );
+        })
+        .catch(err => {
+          console.warn(
+            '[SkillSum AMS] Service Worker registration failed:',
+            err
+          );
+        });
+    });
+  }
+
+  // Install prompt: Web/PWA only
+  if (!isNativeApp) {
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
+
       const installBtn = document.getElementById('pwa-install-pill');
+
       if (installBtn) {
         installBtn.style.display = 'inline-flex';
+
         installBtn.addEventListener('click', () => {
           installBtn.style.display = 'none';
+
           deferredPrompt.prompt();
+
           deferredPrompt.userChoice.then(() => {
             deferredPrompt = null;
           });
@@ -3102,6 +3124,7 @@ const SkillSumApp = (function() {
       }
     });
   }
+}
 
   function resetOnboardingTour() {
     if (typeof SkillSumOnboarding !== 'undefined') {
@@ -3178,4 +3201,5 @@ const SkillSumApp = (function() {
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', SkillSumApp.init);
+
 

@@ -1,0 +1,12 @@
+
+{
+  "appId": "in.skillsum.attendance",
+  "appName": "SkillSum Attendance",
+  "webDir": "www",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

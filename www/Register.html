@@ -1,0 +1,370 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - SkillSum Attendance Management System</title>
+    
+    <!-- Meta & Favicons -->
+    <meta name="description" content="Create your free SkillSum Attendance account with private cloud workspace - SkillSum Innovations">
+    <meta name="theme-color" content="#047857">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    
+    <!-- External Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fbfbf5 0%, #ecfdf5 50%, #f4f2ea 100%);
+            padding: 24px 16px;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #090e17 0%, #111827 50%, #032149 100%);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--bg-surface, #ffffff);
+            border: 1px solid var(--border-light, #e2e8f0);
+            border-radius: var(--radius-lg, 16px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            padding: 38px 32px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .auth-logo {
+            height: 52px;
+            margin-bottom: 14px;
+            object-fit: contain;
+        }
+        .auth-title {
+            font-size: 1.48rem;
+            font-weight: 700;
+            color: var(--navy-900, #0f172a);
+            margin: 0 0 6px 0;
+            letter-spacing: -0.01em;
+        }
+        [data-theme="dark"] .auth-title {
+            color: #ffffff;
+        }
+        .auth-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light, #64748b);
+            margin: 0 0 18px 0;
+        }
+        .divider {
+            position: relative;
+            margin: 18px 0;
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-light, #94a3b8);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 38%;
+            height: 1px;
+            background: var(--border-light, #e2e8f0);
+        }
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+        .password-input-wrap {
+            position: relative;
+        }
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.95rem;
+        }
+        .password-toggle-btn:hover {
+            color: #047857;
+        }
+        .auth-alert {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .auth-alert.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .auth-alert.success {
+            display: block;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .auth-alert.info {
+            display: block;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+        .auth-footer-link {
+            display: block;
+            margin-top: 20px;
+            font-size: 0.88rem;
+            color: var(--text-muted, #475569);
+            text-decoration: none;
+        }
+        .auth-footer-link a {
+            color: #047857;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer-link a:hover {
+            text-decoration: underline;
+        }
+        .feature-bullets {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: #047857;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            font-weight: 500;
+        }
+        .feature-bullets span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <a href="Login.html" title="SkillSum Innovations Home">
+            <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations" class="auth-logo">
+        </a>
+        <h1 class="auth-title">Create Your SkillSum Account</h1>
+        <p class="auth-subtitle">Free Registration &bull; Instant Access &bull; Private Cloud Workspace</p>
+
+        <!-- Google Fast Registration -->
+        <button id="btn-google-register" class="btn btn-secondary btn-lg" style="width: 100%; margin-bottom: 2px;" onclick="registerWithGoogle()">
+            <i class="fab fa-google" style="color: #ea4335;"></i> Sign up with Google
+        </button>
+
+        <div class="divider">or create with email</div>
+
+        <!-- Feedback Alert Box -->
+        <div id="auth-alert" class="auth-alert"></div>
+
+        <!-- Registration Form -->
+        <form id="register-form" onsubmit="handleRegistration(event);" style="text-align: left;" novalidate>
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="reg-name" class="form-label">Full Name</label>
+                <input type="text" id="reg-name" class="form-control" placeholder="e.g. Alex Rajak" autocomplete="name" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="reg-email" class="form-label">Email Address</label>
+                <input type="email" id="reg-email" class="form-control" placeholder="name@example.com" autocomplete="email" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="reg-password" class="form-label">Password <span style="font-weight: normal; color: #64748b; font-size: 0.8rem;">(min. 6 characters)</span></label>
+                <div class="password-input-wrap">
+                    <input type="password" id="reg-password" class="form-control" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" autocomplete="new-password" required minlength="6">
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)" title="Show or hide password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 18px;">
+                <label for="reg-confirm-password" class="form-label">Confirm Password</label>
+                <div class="password-input-wrap">
+                    <input type="password" id="reg-confirm-password" class="form-control" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" autocomplete="new-password" required minlength="6">
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-confirm-password', this)" title="Show or hide password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="btn-register" class="btn btn-primary btn-lg" style="width: 100%;">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </button>
+        </form>
+
+        <div class="feature-bullets">
+            <span><i class="fas fa-check-circle"></i> 100% Free</span>
+            <span><i class="fas fa-shield-alt"></i> Private UID Isolation</span>
+            <span><i class="fas fa-bolt"></i> Instant Dashboard</span>
+        </div>
+
+        <!-- Navigation to Dedicated Login Page -->
+        <div class="auth-footer-link">
+            Already have an account? <a href="Login.html" id="link-to-login">Sign in here</a>
+        </div>
+
+        <div style="margin-top: 24px; font-size: 0.74rem; color: var(--text-light, #94a3b8); border-top: 1px solid var(--border-light, #e2e8f0); padding-top: 16px;">
+            SkillSum Innovations &bull; <a href="https://skillsum.in" target="_blank" style="color: inherit;">skillsum.in</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config/app-config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/native-auth.bundle.js"></script>
+    <script>
+        const auth = (typeof SkillSumDB !== 'undefined' && SkillSumDB.getAuth) ? SkillSumDB.getAuth() : null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Handle redirect result if returned from Google redirect flow
+            if (typeof SkillSumAuth !== 'undefined' && SkillSumAuth.handleRedirectResult) {
+                await SkillSumAuth.handleRedirectResult(user => {
+                    showAlert('Account verified with Google! Loading your personal workspace...', 'success');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 300);
+                }, err => {
+                    showAlert(err.message, 'error');
+                });
+            }
+        });
+
+        function showAlert(message, type = 'error', rawHtml = false) {
+            const alertBox = document.getElementById('auth-alert');
+            if (!alertBox) {
+                alert(message);
+                return;
+            }
+            alertBox.className = 'auth-alert ' + type;
+            if (rawHtml) {
+                alertBox.innerHTML = message;
+            } else {
+                alertBox.textContent = message;
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            } else {
+                input.type = 'password';
+                if (icon) {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        }
+
+        function validateEmailFormat(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(String(email).toLowerCase());
+        }
+
+        async function handleRegistration(event) {
+            if (event) event.preventDefault();
+            const name = (document.getElementById('reg-name').value || '').trim();
+            const email = (document.getElementById('reg-email').value || '').trim();
+            const password = document.getElementById('reg-password').value || '';
+            const confirmPassword = document.getElementById('reg-confirm-password').value || '';
+
+            // Client-side validations
+            if (!name) {
+                showAlert('Please enter your full name.', 'error');
+                return;
+            }
+            if (!email) {
+                showAlert('Please enter your email address.', 'error');
+                return;
+            }
+            if (!validateEmailFormat(email)) {
+                showAlert('Please enter a valid email address.', 'error');
+                return;
+            }
+            if (!password) {
+                showAlert('Please enter a password.', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters long.', 'error');
+                return;
+            }
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match. Please re-enter identical passwords.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-register');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+            }
+
+            await SkillSumAuth.signupWithEmail(email, password, name, user => {
+                showAlert('Account created successfully! Loading your personal dashboard...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 300);
+            }, err => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Free Account';
+                }
+                if (err.code === 'auth/email-already-in-use') {
+                    showAlert(
+                        'Email already in use. Please <a href="Login.html" style="color: #991b1b; font-weight: bold; text-decoration: underline;">sign in instead</a>.',
+                        'error',
+                        true
+                    );
+                } else {
+                    showAlert(err.message, 'error');
+                }
+            });
+        }
+
+        async function registerWithGoogle() {
+            showAlert('Connecting to Google Authentication...', 'info');
+            await SkillSumAuth.signInWithGoogle(user => {
+                showAlert('Account verified with Google! Loading your personal workspace...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 300);
+            }, err => {
+                showAlert(err.message || 'Google Sign-up failed.', 'error');
+            });
+        }
+    </script>
+</body>
+</html>

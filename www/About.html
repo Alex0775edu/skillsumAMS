@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About SkillSum Innovations - Attendance Management System</title>
+    
+    <!-- Meta & Favicons -->
+    <meta name="description" content="About SkillSum Innovations - Technology That Empowers Growth. Learn about our company, mission, vision, and the SkillSum Attendance Management System.">
+    <meta name="theme-color" content="#047857">
+    <link rel="icon" type="image/x-icon" href="images/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- External Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Application Stylesheets -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container" style="display: block; max-width: 1200px; margin: 0 auto; padding: 24px 20px;">
+        
+        <!-- Header Navigation Bar -->
+        <header style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--border-light); margin-bottom: 32px;">
+            <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+                <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations" style="height: 44px; object-fit: contain;">
+                <div>
+                    <div style="font-weight: 800; font-size: 1.25rem; color: var(--navy-900); line-height: 1.1;">SkillSum</div>
+                    <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Innovations</div>
+                </div>
+            </a>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="index.html" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+                <a href="HowToUse.html" class="btn btn-sm btn-primary">
+                    <i class="fas fa-book-open"></i> User Guide
+                </a>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" onclick="toggleLocalTheme()" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-main);">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- SECTION A: HERO SECTION -->
+        <section class="about-hero">
+            <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations Logo" class="about-hero-logo">
+            <div class="about-badge">
+                <i class="fas fa-shield-alt"></i> Official Enterprise Product
+            </div>
+            <h1 class="about-hero-title">Technology That Empowers Growth</h1>
+            <p class="about-hero-subtitle">
+                SkillSum Innovations engineers modern, practical digital products and software management systems. 
+                The <strong>SkillSum Attendance Management System</strong> empowers educational institutions and organizations with automated attendance tracking, instant analytics, tamper-resistant registers, and intelligent record-keeping.
+            </p>
+            <div class="about-hero-actions">
+                <a href="#core-features" class="btn btn-primary btn-lg">
+                    <i class="fas fa-layer-group"></i> Explore Features
+                </a>
+                <a href="HowToUse.html" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-book-reader"></i> How to Use Guide
+                </a>
+                <a href="https://skillsum.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-globe"></i> Visit skillsum.in
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION B: ABOUT SKILLSUM INNOVATIONS -->
+        <section style="margin-bottom: 48px;">
+            <div class="view-header" style="text-align: center; margin-bottom: 32px;">
+                <div class="view-title-group" style="width: 100%;">
+                    <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--navy-900); margin-bottom: 8px;">About SkillSum Innovations</h2>
+                    <p style="font-size: 1rem; color: var(--text-muted); max-width: 680px; margin: 0 auto;">
+                        A technology-focused organization dedicated to building reliable digital solutions across six core engineering specializations.
+                    </p>
+                </div>
+            </div>
+
+            <div class="domains-grid">
+                <div class="domain-card">
+                    <div class="domain-icon"><i class="fas fa-laptop-code"></i></div>
+                    <h3 class="domain-title">Website Development</h3>
+                    <p class="domain-desc">Modern, high-performance responsive web applications, progressive web apps (PWAs), and scalable frontend architectures.</p>
+                </div>
+
+                <div class="domain-card">
+                    <div class="domain-icon"><i class="fas fa-server"></i></div>
+                    <h3 class="domain-title">Software & Management Systems</h3>
+                    <p class="domain-desc">Enterprise SaaS, digital attendance platforms, academic administration portals, and secure database management systems.</p>
+                </div>
+
+                <div class="domain-card">
+                    <div class="domain-icon"><i class="fas fa-microchip"></i></div>
+                    <h3 class="domain-title">Embedded Systems & IoT</h3>
+                    <p class="domain-desc">Microcontroller engineering, smart biometric hardware connectivity, sensor integrations, and embedded systems architecture.</p>
+                </div>
+
+                <div class="domain-card">
+                    <div class="domain-icon"><i class="fas fa-brain"></i></div>
+                    <h3 class="domain-title">AI Solutions</h3>
+                    <p class="domain-desc">Intelligent data analytics, machine-learning assisted reporting, automated defaulter detection, and workflow optimization.</p>
+                </div>
+
+                <div class="domain-card">
+                    <div class="domain-icon"><i class="fas fa-video"></i></div>
+                    <h3 class="domain-title">Video Editing & Production</h3>
+                    <p class="domain-desc">High-fidelity digital media production, corporate instructional videos, software walkthroughs, and creative multimedia.</p>
+                </div>
+
+                <div class="domain-card">
+                    <div class="domain-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="domain-title">SEO & Digital Marketing</h3>
+                    <p class="domain-desc">Search engine visibility optimization, technical performance tuning, structured schema data, and institutional brand positioning.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION C & D: MISSION & VISION -->
+        <section class="split-cards-grid">
+            <div class="split-card">
+                <h3 class="split-card-title"><i class="fas fa-bullseye" style="color: var(--primary-600);"></i> Our Mission</h3>
+                <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.65;">
+                    To make advanced technology <strong>accessible, useful, and practical</strong> for educational institutions, businesses, and individuals. 
+                    We engineer tools that eliminate tedious administrative friction, reduce human error, and deliver dependable software experiences that work seamlessly both online and offline.
+                </p>
+            </div>
+
+            <div class="split-card">
+                <h3 class="split-card-title"><i class="fas fa-eye" style="color: var(--primary-600);"></i> Our Vision</h3>
+                <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.65;">
+                    To be a trusted technology brand renowned for building robust digital products, sustainable software architectures, and human-centered user interfaces. 
+                    We envision educational ecosystems where digital data empowers educators and students to achieve mastery and success.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION E: ABOUT THIS PRODUCT -->
+        <section class="card" style="margin-bottom: 48px; padding: 36px;">
+            <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="about-badge"><i class="fas fa-award"></i> Flagship Product</div>
+                    <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--navy-900); margin-bottom: 12px;">SkillSum Attendance Management System</h2>
+                    <p style="font-size: 0.96rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 16px;">
+                        SkillSum Attendance is a specialized management platform tailored for schools, academies, universities, and coaching institutes. 
+                        It replaces physical paper registers with a secure cloud-synchronized, tamper-resistant system that operates seamlessly across all devices.
+                    </p>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                        <li style="display: flex; align-items: center; gap: 10px; font-size: 0.92rem; color: var(--text-main);">
+                            <i class="fas fa-check-circle" style="color: var(--primary-600);"></i> <strong>Eliminates Manual Calculations:</strong> Instant automated attendance percentages and defaulter alerts.
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px; font-size: 0.92rem; color: var(--text-main);">
+                            <i class="fas fa-check-circle" style="color: var(--primary-600);"></i> <strong>Tamper-Resistant Security:</strong> Date-locking engine prevents unauthorized past record alterations.
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px; font-size: 0.92rem; color: var(--text-main);">
+                            <i class="fas fa-check-circle" style="color: var(--primary-600);"></i> <strong>Zero Data Loss:</strong> Offline caching ensures continuous recording even without internet.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION F: CORE FEATURES -->
+        <section id="core-features" style="margin-bottom: 48px;">
+            <div class="view-header" style="text-align: center; margin-bottom: 32px;">
+                <div class="view-title-group" style="width: 100%;">
+                    <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--navy-900); margin-bottom: 8px;">Core Verified Features</h2>
+                    <p style="font-size: 1rem; color: var(--text-muted); max-width: 650px; margin: 0 auto;">
+                        Every feature listed below is fully implemented, verified, and operational in this software.
+                    </p>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Directory Engine</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Student Management</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Complete CRUD operations, unique roll number checks, and bulk CSV/Excel import and export capabilities.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Daily Attendance</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Smart Attendance</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Multi-session marking (Morning & Afternoon), toggle statuses (Present, Absent, Late, Leave), and one-click bulk marking.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Real-Time Metrics</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Attendance Analytics</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Instant statistical aggregation of Total Students, Present, Absent, Late Arrivals, and low-attendance alerts.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Multi-Format</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Reports & Exports</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Download print-ready branded PDF reports, Microsoft Excel (.xlsx) workbooks, and RFC 4180-compliant CSV files.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Administration</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Teacher & Admin RBAC</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Mandatory pending user approval workflow, assigned class boundaries, and prevention of self-privilege modification.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Calendar Planning</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Leave & Holiday System</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Formal leave application reviews and institutional holiday management that automatically adjusts attendance statistics.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Audit & Alerts</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Audit Logs & Notifications</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Chronological activity logs capturing attendance actions, student additions, and lock state modifications.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Offline PWA</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">PWA & Mobile Ready</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Installable Progressive Web App with service worker caching, instant offline mode, and desktop/tablet responsiveness.</p>
+                </div>
+
+                <div class="feature-pill-card">
+                    <span class="feature-pill-badge">Security Hardened</span>
+                    <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">Security & Date-Locking</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;">Strict Firebase cloud security rules, default-deny unauthenticated access, date-locking engine, and XSS sanitization.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION G: WHY SKILLSUM? -->
+        <section class="card" style="margin-bottom: 48px; padding: 36px; background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(4, 120, 87, 0.04) 100%);">
+            <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--navy-900); text-align: center; margin-bottom: 28px;">Why Choose SkillSum?</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;">
+                <div style="text-align: center;">
+                    <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(4, 120, 87, 0.1); color: var(--primary-600); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin: 0 auto 14px;">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h4 style="font-weight: 700; margin-bottom: 6px;">Practical Technology</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted);">Engineered for real operational utility with intuitive, streamlined steps.</p>
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(4, 120, 87, 0.1); color: var(--primary-600); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin: 0 auto 14px;">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <h4 style="font-weight: 700; margin-bottom: 6px;">User-Friendly UX</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted);">Clean visual hierarchy in SkillSum green and cream with light and dark theme support.</p>
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(4, 120, 87, 0.1); color: var(--primary-600); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin: 0 auto 14px;">
+                        <i class="fas fa-code-branch"></i>
+                    </div>
+                    <h4 style="font-weight: 700; margin-bottom: 6px;">Modern Architecture</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted);">Zero-dependency backend, secure sliding-window rate limiting, and automated CI test pipelines.</p>
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(4, 120, 87, 0.1); color: var(--primary-600); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin: 0 auto 14px;">
+                        <i class="fas fa-sync"></i>
+                    </div>
+                    <h4 style="font-weight: 700; margin-bottom: 6px;">Continuous Updates</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted);">Regular security enhancements, database backups, and responsive engineering support.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION H: BRAND & SOCIAL MEDIA FOOTER -->
+        <footer style="text-align: center; padding: 36px 20px; border-top: 1px solid var(--border-light); margin-top: 40px;">
+            <img src="images/logo/skillsum_logo.png" alt="SkillSum Innovations" style="height: 38px; margin-bottom: 12px; object-fit: contain;">
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--navy-900);">SkillSum Innovations</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px;">Innovate. Build. Grow. &bull; Building Mastery & Success.</div>
+
+            <div class="social-links-bar">
+                <a href="https://skillsum.in" target="_blank" rel="noopener noreferrer" class="social-pill-link">
+                    <i class="fas fa-globe" style="color: var(--primary-600);"></i> skillsum.in
+                </a>
+                <a href="https://instagram.com/skillsum.inn" target="_blank" rel="noopener noreferrer" class="social-pill-link">
+                    <i class="fab fa-instagram" style="color: #e1306c;"></i> @skillsum.inn
+                </a>
+                <a href="https://youtube.com/@skillsum-in" target="_blank" rel="noopener noreferrer" class="social-pill-link">
+                    <i class="fab fa-youtube" style="color: #ff0000;"></i> @skillsum-in
+                </a>
+            </div>
+
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 24px;">
+                &copy; SkillSum Innovations. All Rights Reserved. &bull; SkillSum Attendance Management System v2.1.0
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Theme Switcher Script -->
+    <script>
+        function toggleLocalTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('skillsum_theme', next);
+            const icon = document.querySelector('#theme-toggle-btn i');
+            if (icon) {
+                icon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('skillsum_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            const icon = document.querySelector('#theme-toggle-btn i');
+            if (icon) {
+                icon.className = saved === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        });
+    </script>
+</body>
+</html>
+

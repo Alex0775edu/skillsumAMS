@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "784396610079",
+    "firebase_url": "https://attendance-aaditech-default-rtdb.firebaseio.com",
+    "project_id": "attendance-aaditech",
+    "storage_bucket": "attendance-aaditech.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784396610079:android:ea82d2edea06ef83e6c32a",
+        "android_client_info": {
+          "package_name": "in.skillsum.attendance"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "784396610079-mhm79ns5qppbat0ia0f2iblrd3f8epce.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.skillsum.attendance",
+            "certificate_hash": "f10d75d03e2a4cf0a2f9a6f94dcd20ba9a23a84c"
+          }
+        },
+        {
+          "client_id": "784396610079-siqdthbu3ujs0rofr2i7eele2kbb4o77.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_0Cgk-tKqgNBDAsG13JWLy3oNjEmKBZk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "784396610079-cvdqug1v4ek9l7uidod8tfosr8otvrcs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

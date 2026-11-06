@@ -1,7 +1,7 @@
-/**
+﻿/**
  * SkillSum Innovations - Attendance Management System
  * Universal Single-User Authentication & Firebase Identity Management Module
- * Version: 2.5.0 — Google OAuth & Email/Password Architecture
+ * Version: 2.5.0 â€” Google OAuth & Email/Password Architecture
  * 
  * Core Architectural Standards:
  * 1. ZERO user roles: No Super Admin, Admin, Teacher, or Student login roles.
@@ -249,6 +249,65 @@ const SkillSumAuth = (function() {
       return;
     }
 
+    // Native Android/iOS Google Sign-In via Firebase Authentication plugin
+    const isNativePlatform = (
+      typeof window !== 'undefined' &&
+      window.Capacitor &&
+      typeof window.Capacitor.isNativePlatform === 'function' &&
+      window.Capacitor.isNativePlatform()
+    );
+
+    if (isNativePlatform) {
+      try {
+        const nativePlugin = window.SkillSumNativeAuth;
+
+        if (!nativePlugin || typeof nativePlugin.signInWithGoogle !== 'function') {
+          throw new Error('Native Google Sign-In is unavailable. Please restart the app and try again.');
+        }
+
+        const nativeResult = await nativePlugin.signInWithGoogle({
+          skipNativeAuth: true
+        });
+
+        const nativeCredential = nativeResult && nativeResult.credential;
+
+        if (!nativeCredential || !nativeCredential.idToken) {
+          const tokenError = new Error('Google did not return a valid ID token. Please try again.');
+          tokenError.code = 'auth/invalid-credential';
+          throw tokenError;
+        }
+
+        const firebaseCredential = firebase.auth.GoogleAuthProvider.credential(
+          nativeCredential.idToken,
+          nativeCredential.accessToken || null
+        );
+
+        const userCredential = await auth.signInWithCredential(firebaseCredential);
+
+        if (userCredential && userCredential.user) {
+          createUserProfile(userCredential.user);
+          if (onSuccess) onSuccess(userCredential.user);
+        }
+
+        return;
+      } catch (err) {
+        console.error('[SkillSumAuth] Native Google Sign-In failed:', err);
+
+        const friendlyMsg = err.code
+          ? getFriendlyAuthError(err)
+          : (err.message || 'Google Sign-In failed. Please try again.');
+
+        const mappedErr = new Error(friendlyMsg);
+        mappedErr.code = err.code || 'auth/native-google-sign-in-failed';
+
+        if (onError) onError(mappedErr);
+        else if (typeof SkillSumNotifications !== 'undefined') {
+          SkillSumNotifications.showToast(friendlyMsg, 'error');
+        }
+
+        return;
+      }
+    }
     if (options.useRedirect) {
       try {
         await auth.signInWithRedirect(provider);
