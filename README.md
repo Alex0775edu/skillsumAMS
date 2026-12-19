@@ -174,3 +174,20 @@ npm run ci
    - `feature/*`: Feature branches.
    - `fix/*`: Bugfix branches.
 3. **CI Validation**: Every pull request must pass the GitHub Actions CI pipeline (`.github/workflows/ci.yml`) before merging.
+
+---
+
+## 📦 Android builds
+
+Signed APKs are published in [SkillSum-Attendance-Releases](https://github.com/Alex0775edu/SkillSum-Attendance-Releases) — the app source itself stays private.
+
+---
+
+## Author
+
+**Aditya Kumar** — Computer Science student and founder of SkillSum Innovations.
+
+- GitHub: [@Alex0775edu](https://github.com/Alex0775edu)
+- LinkedIn: [aditya-kumar-cse](https://www.linkedin.com/in/aditya-kumar-cse/)
+- Email: aaditya0775@gmail.com
+- Website: [skillsum.in](https://skillsum.in)
