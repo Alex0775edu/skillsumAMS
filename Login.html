@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Sign In - SkillSum Attendance Management System</title>
     
     <!-- Meta & Favicons -->
@@ -145,6 +145,15 @@
         }
         .auth-footer-link a:hover {
             text-decoration: underline;
+        }
+    </style>
+    <!-- Safe area for notch / status bar (Android WebView, iPhone) -->
+    <style>
+        body {
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
         }
     </style>
 </head>
