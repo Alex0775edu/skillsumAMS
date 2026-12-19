@@ -1,0 +1,210 @@
+/* ==========================================================================
+   SkillSum AMS — mobile & Android WebView layout fixes
+   Loaded last so it can correct the desktop-first rules in responsive.css.
+   Covers: notch / status bar safe area, header layout on phones,
+   touch target sizes and spacing consistency.
+   ========================================================================== */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* 1. Safe area: keep content clear of the status bar, notch and gesture bar.
+      On the web env() is 0, so nothing changes in a normal browser. */
+.app-header {
+  height: calc(var(--header-height) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: max(16px, var(--safe-left));
+  padding-right: max(16px, var(--safe-right));
+}
+
+.app-sidebar {
+  padding-top: calc(8px + var(--safe-top));
+  padding-bottom: calc(8px + var(--safe-bottom));
+}
+
+.page-content-area {
+  padding-left: max(16px, var(--safe-left));
+  padding-right: max(16px, var(--safe-right));
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+
+.app-footer {
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+
+.toast-container {
+  bottom: calc(16px + var(--safe-bottom));
+}
+
+.modal-content,
+.modal-dialog,
+.notification-drawer {
+  max-height: calc(100vh - var(--safe-top) - var(--safe-bottom));
+}
+
+/* 2. Header: on phones .header-left collapsed to 0 width and the right-hand
+      buttons overlapped the menu button. Give the left block the free space
+      and stop the right block from growing past the screen. */
+.app-header {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.header-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.header-right {
+  flex: 0 0 auto;
+  min-width: 0;
+  gap: 8px;
+}
+
+.header-right > * {
+  flex: 0 0 auto;
+}
+
+/* 3. Phone tuning */
+@media (max-width: 720px) {
+  .app-header {
+    padding-left: max(12px, var(--safe-left));
+    padding-right: max(12px, var(--safe-right));
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  /* Keep the action buttons but show the icon only, so nothing overlaps */
+  .header-right .btn-sm {
+    padding: 7px 9px;
+    font-size: 0;
+    line-height: 1;
+  }
+
+  .header-right .btn-sm i,
+  .header-right .btn-sm svg {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .header-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .user-profile-btn {
+    padding: 2px;
+  }
+
+  .page-content-area {
+    padding-top: 12px;
+    padding-left: max(12px, var(--safe-left));
+    padding-right: max(12px, var(--safe-right));
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+
+  /* Touch targets: 40px minimum for the primary controls */
+  .btn {
+    min-height: 40px;
+  }
+
+  .btn-sm {
+    min-height: 34px;
+  }
+
+  .status-btn {
+    min-width: 42px;
+    min-height: 40px;
+  }
+
+  /* Consistent vertical rhythm and type scale */
+  .view-header h1,
+  .page-header h1,
+  .view-section h1 {
+    font-size: 1.45rem;
+    line-height: 1.25;
+  }
+
+  .view-header p,
+  .page-header p {
+    font-size: 0.85rem;
+  }
+
+  .view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .view-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .metrics-grid {
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 14px;
+  }
+
+  .metric-value {
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+
+  .metric-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+  }
+
+  .card {
+    border-radius: 14px;
+  }
+
+  .card-header {
+    padding: 14px 16px;
+  }
+
+  .card-body {
+    padding: 14px 16px;
+  }
+
+  /* Tables scroll inside their card instead of stretching the page */
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-table {
+    min-width: 560px;
+  }
+
+  /* Modals sit above the gesture bar */
+  .modal-content {
+    margin-bottom: var(--safe-bottom);
+  }
+}
+
+/* 4. Very narrow phones (<=380px): drop the connection pill text to a dot */
+@media (max-width: 380px) {
+  .status-pill {
+    padding: 0;
+    width: 12px;
+    height: 12px;
+    font-size: 0;
+  }
+
+  .status-pill span,
+  .status-pill i + span {
+    display: none;
+  }
+}
