@@ -1,12 +1,18 @@
-
 {
   "appId": "in.skillsum.attendance",
   "appName": "SkillSum Attendance",
   "webDir": "www",
+  "backgroundColor": "#F6F7F2",
+  "android": {
+    "backgroundColor": "#F6F7F2",
+    "allowMixedContent": false
+  },
   "plugins": {
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
-      "providers": ["google.com"]
+      "providers": [
+        "google.com"
+      ]
     }
   }
 }
