@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SkillSum Innovations - Attendance Management System
  * Core Application Controller, UI Engine & RBAC State Machine
  */
@@ -67,7 +67,20 @@ const SkillSumApp = (function() {
       .replace(/'/g, '&#039;');
   }
 
-  function init() {
+  // Security: quote a value for an inline event handler (onclick="...") so a member ID
+  // containing quotes cannot break out of the attribute and execute script.
+  function attrArg(value) {
+    const raw = (value === undefined || value === null) ? '' : String(value);
+    return escapeHTML(JSON.stringify(raw));
+  }
+
+  // Firebase Realtime Database keys cannot contain . # $ / [ ] and cannot be empty.
+  function isValidDbKey(key) {
+    const k = String(key === undefined || key === null ? '' : key);
+    return k.length > 0 && k.length <= 768 && !/[.#$/\[\]]/.test(k);
+  }
+
+  async function init() {
     cacheDom();
     applyTheme(state.theme);
     bindEvents();
@@ -76,9 +89,13 @@ const SkillSumApp = (function() {
     initAuthListeners();
 
     // Load data from offline cache first for instant render
-    const cached = SkillSumDB.loadUserData(null);
-    if (cached) {
-      applyLoadedData(cached);
+    try {
+      const cached = await SkillSumDB.loadUserData(null);
+      if (cached) {
+        applyLoadedData(cached);
+      }
+    } catch (e) {
+      console.warn('[SkillSum AMS] Local cache load skipped:', e && e.message);
     }
 
     renderAllViews();
@@ -183,6 +200,15 @@ const SkillSumApp = (function() {
     window.addEventListener('offline', () => {
       updateConnectionStatus();
       showToast('Working in Offline Mode. Changes queued locally.', 'warning');
+    });
+
+    // Guard against closing the tab with attendance marked but not saved
+    window.addEventListener('beforeunload', (e) => {
+      if (state.hasUnsavedAttendance) {
+        e.preventDefault();
+        e.returnValue = 'Attendance is marked but not saved yet.';
+        return e.returnValue;
+      }
     });
 
     // Global Search
@@ -1034,7 +1060,7 @@ const SkillSumApp = (function() {
       for (let i = daysCount - 1; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        const dateStr = d.toISOString().split('T')[0];
+        const dateStr = getLocalDateString(d);
         labels.push(d.toLocaleDateString(undefined, { weekday: daysCount <= 7 ? 'short' : undefined, month: 'short', day: 'numeric' }));
 
         let dayPres = 0;
@@ -1095,7 +1121,7 @@ const SkillSumApp = (function() {
     if (distCtx) {
       if (state.chartInstances.dist) state.chartInstances.dist.destroy();
 
-      const today = dom.attDateInput ? dom.attDateInput.value : new Date().toISOString().split('T')[0];
+      const today = dom.attDateInput ? dom.attDateInput.value : getLocalDateString();
       const dayAtt = state.attendance[today] || {};
       let p = 0, a = 0, l = 0, hd = 0, lv = 0;
 
@@ -1143,7 +1169,7 @@ const SkillSumApp = (function() {
   function renderBranchBreakdownSummary() {
     const container = document.getElementById('dashboard-branch-breakdown-body');
     if (!container) return;
-    const today = dom.attDateInput ? dom.attDateInput.value : new Date().toISOString().split('T')[0];
+    const today = dom.attDateInput ? dom.attDateInput.value : getLocalDateString();
     const dayAtt = state.attendance[today] || {};
     const v = getActiveVocabulary();
 
@@ -1202,10 +1228,10 @@ const SkillSumApp = (function() {
     tableBody.innerHTML = '';
 
     const threshold = state.settings.lowAttendanceThreshold || 75;
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString();
     const monthStart = new Date();
     monthStart.setDate(1);
-    const startStr = monthStart.toISOString().split('T')[0];
+    const startStr = getLocalDateString(monthStart);
 
     const defaulters = [];
     state.students.forEach(s => {
@@ -1223,6 +1249,7 @@ const SkillSumApp = (function() {
     defaulters.slice(0, 5).forEach(d => {
       const tr = document.createElement('tr');
       const safeRoll = escapeHTML(d.student.rollNo);
+      const rollArg = attrArg(d.student.rollNo);
       tr.innerHTML = `
         <td>
           <div class="student-cell">
@@ -1236,7 +1263,7 @@ const SkillSumApp = (function() {
         <td>${escapeHTML(d.student.classId || 'N/A')}</td>
         <td><span class="badge badge-defaulter">${escapeHTML(d.percentage)}%</span></td>
         <td>
-          <button class="btn btn-sm btn-outline-primary" onclick="SkillSumApp.openStudentProfile('${safeRoll}')">
+          <button class="btn btn-sm btn-outline-primary" onclick="SkillSumApp.openStudentProfile(${rollArg})">
             View
           </button>
         </td>
@@ -1302,7 +1329,7 @@ const SkillSumApp = (function() {
     if (!tableBody) return;
     tableBody.innerHTML = '';
 
-    const dateKey = dom.attDateInput ? dom.attDateInput.value : new Date().toISOString().split('T')[0];
+    const dateKey = dom.attDateInput ? dom.attDateInput.value : getLocalDateString();
     const filterBranch = dom.attBranchFilter ? dom.attBranchFilter.value : 'all';
     const filterClass = dom.attClassFilter ? dom.attClassFilter.value : 'all';
     const filterSession = dom.attSessionSelect ? dom.attSessionSelect.value : 'morning';
@@ -1341,6 +1368,7 @@ const SkillSumApp = (function() {
       const tr = document.createElement('tr');
       tr.id = `att-row-${student.rollNo}`;
       const safeRoll = escapeHTML(student.rollNo);
+      const rollArg = attrArg(student.rollNo);
       tr.innerHTML = `
         <td style="font-weight: 700; color: var(--navy-900);">${safeRoll}</td>
         <td>
@@ -1359,19 +1387,19 @@ const SkillSumApp = (function() {
         <td>
           <div class="status-btn-group" id="btn-group-${safeRoll}">
             <button class="status-btn btn-p ${status === 'present' ? 'selected' : ''}" title="Present (100%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'present')" ${isLocked ? 'disabled' : ''}>P</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'present')" ${isLocked ? 'disabled' : ''}>P</button>
             <button class="status-btn btn-wfh ${status === 'wfh' ? 'selected' : ''}" title="Work From Home / Remote (100%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'wfh')" ${isLocked ? 'disabled' : ''}>WFH</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'wfh')" ${isLocked ? 'disabled' : ''}>WFH</button>
             <button class="status-btn btn-a ${status === 'absent' ? 'selected' : ''}" title="Absent (0%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'absent')" ${isLocked ? 'disabled' : ''}>A</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'absent')" ${isLocked ? 'disabled' : ''}>A</button>
             <button class="status-btn btn-l ${status === 'late' ? 'selected' : ''}" title="Late (80%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'late')" ${isLocked ? 'disabled' : ''}>L</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'late')" ${isLocked ? 'disabled' : ''}>L</button>
             <button class="status-btn btn-hd ${status === 'halfday' ? 'selected' : ''}" title="Half Day (50%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'halfday')" ${isLocked ? 'disabled' : ''}>HD</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'halfday')" ${isLocked ? 'disabled' : ''}>HD</button>
             <button class="status-btn btn-lv ${status === 'leave' ? 'selected' : ''}" title="Authorized Leave" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'leave')" ${isLocked ? 'disabled' : ''}>LV</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'leave')" ${isLocked ? 'disabled' : ''}>LV</button>
             <button class="status-btn btn-h ${status === 'holiday' ? 'selected' : ''}" title="Holiday" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'holiday')" ${isLocked ? 'disabled' : ''}>H</button>
+              onclick="SkillSumApp.markAttendance(${rollArg}, '${escapeHTML(filterSession)}', 'holiday')" ${isLocked ? 'disabled' : ''}>H</button>
           </div>
         </td>
       `;
@@ -1664,6 +1692,11 @@ const SkillSumApp = (function() {
         // Refresh attendance summary bar on attendance page
         const curSession = dom.attSessionSelect ? dom.attSessionSelect.value : 'morning';
         updateAttendanceSummaryBar(visibleStudents, state.attendance[dateKey], curSession);
+      } else if (res && res.queued) {
+        state.hasUnsavedAttendance = false;
+        if (headerText) headerText.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Queued';
+        if (inlineText) inlineText.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Queued';
+        showToast('Firebase is unreachable right now. Attendance is saved on this device and will sync automatically.', 'warning');
       } else {
         throw new Error(res ? (res.error || 'Write rejected by database') : 'Unknown write failure');
       }
@@ -1772,6 +1805,7 @@ const SkillSumApp = (function() {
     list.forEach(s => {
       const tr = document.createElement('tr');
       const safeRoll = escapeHTML(s.rollNo);
+      const rollArg = attrArg(s.rollNo);
       tr.innerHTML = `
         <td style="font-weight: 700;">${safeRoll}</td>
         <td>
@@ -1789,13 +1823,13 @@ const SkillSumApp = (function() {
         <td><span class="badge ${s.status === 'inactive' ? 'badge-absent' : 'badge-present'}">${escapeHTML(s.status || 'Active')}</span></td>
         <td>
           <div style="display: flex; gap: 6px;">
-            <button class="btn btn-icon-only btn-secondary" title="View Profile" onclick="SkillSumApp.openStudentProfile('${safeRoll}')">
+            <button class="btn btn-icon-only btn-secondary" title="View Profile" onclick="SkillSumApp.openStudentProfile(${rollArg})">
               <i class="fas fa-eye"></i>
             </button>
-            <button class="btn btn-icon-only btn-secondary" title="Edit Student" onclick="SkillSumApp.openEditStudentModal('${safeRoll}')">
+            <button class="btn btn-icon-only btn-secondary" title="Edit Student" onclick="SkillSumApp.openEditStudentModal(${rollArg})">
               <i class="fas fa-pen"></i>
             </button>
-            <button class="btn btn-icon-only btn-danger" title="Delete Student" onclick="SkillSumApp.deleteStudent('${safeRoll}')">
+            <button class="btn btn-icon-only btn-danger" title="Delete Student" onclick="SkillSumApp.deleteStudent(${rollArg})">
               <i class="fas fa-trash"></i>
             </button>
           </div>
@@ -1869,6 +1903,11 @@ const SkillSumApp = (function() {
       return;
     }
 
+    if (!isValidDbKey(rollNo)) {
+      showToast('Enrollment / PRN cannot contain any of these characters: . # $ / [ ]', 'error');
+      return;
+    }
+
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showToast('Please enter a valid email address.', 'error');
       return;
@@ -1890,7 +1929,7 @@ const SkillSumApp = (function() {
         batch: batch || 'General',
         department: department || classId || 'General',
         branch,
-        enrollmentDate: new Date().toISOString().split('T')[0],
+        enrollmentDate: getLocalDateString(),
         status: 'active'
       });
       commitState('Student Created', `PRN: ${rollNo}, Name: ${name}`);
@@ -1942,8 +1981,8 @@ const SkillSumApp = (function() {
     setElText('prof-phone', student.phone || 'N/A');
 
     // Calculate all-time and monthly attendance stats
-    const today = new Date().toISOString().split('T')[0];
-    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+    const today = getLocalDateString();
+    const monthStart = getLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
     const stats = SkillSumReports.calculateStudentStats(student, state.attendance, monthStart, today);
 
     setElText('prof-sessions', stats.totalSessions);
@@ -2340,6 +2379,12 @@ const SkillSumApp = (function() {
       btnConfirm.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving to Firebase...';
     }
 
+    const badKeys = validRows.filter(r => !isValidDbKey(r.prn)).map(r => r.prn);
+    if (badKeys.length > 0) {
+      showToast(`Fix these IDs before importing (they contain . # $ / [ ]): ${badKeys.slice(0, 5).join(', ')}`, 'error');
+      return;
+    }
+
     const newStudents = validRows.map(r => ({
       id: 'stud_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
       rollNo: r.prn,
@@ -2351,7 +2396,7 @@ const SkillSumApp = (function() {
       batch: r.batch || 'General',
       department: r.stream || r.grade || 'General',
       branch: 'Main Campus',
-      enrollmentDate: new Date().toISOString().split('T')[0],
+      enrollmentDate: getLocalDateString(),
       status: 'active'
     }));
 
@@ -2646,7 +2691,7 @@ const SkillSumApp = (function() {
     for (let day = 1; day <= totalDays; day++) {
       const card = document.createElement('div');
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const isToday = dateStr === now.toISOString().split('T')[0];
+      const isToday = dateStr === getLocalDateString(now);
       card.className = `calendar-day-card ${isToday ? 'today' : ''}`;
 
       // Calculate Day attendance summary
@@ -2766,7 +2811,7 @@ const SkillSumApp = (function() {
     let cur = new Date(start);
     const stop = new Date(end);
     while (cur <= stop) {
-      const d = cur.toISOString().split('T')[0];
+      const d = getLocalDateString(cur);
       if (!state.attendance[d]) state.attendance[d] = {};
       if (!state.attendance[d][roll]) state.attendance[d][roll] = {};
       state.attendance[d][roll].morning = 'leave';
@@ -3201,5 +3246,4 @@ function initPWA() {
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', SkillSumApp.init);
-
 
