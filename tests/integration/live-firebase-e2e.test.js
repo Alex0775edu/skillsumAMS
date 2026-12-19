@@ -310,5 +310,12 @@ async function runLiveFirebaseE2E() {
   }
 }
 
-runLiveFirebaseE2E();
+// This suite creates real accounts in the production Firebase project and sends a
+// real password-reset email, so it must be started explicitly, never from CI.
+if (process.env.LIVE_FIREBASE_E2E === '1') {
+  runLiveFirebaseE2E();
+} else {
+  console.log('[SKIP] Live Firebase E2E not run. Set LIVE_FIREBASE_E2E=1 to run it against the production project.');
+}
+
 
