@@ -1,5 +1,10 @@
-const CACHE_NAME = 'skillsum-attendance-v2.4';
-const urlsToCache = [
+/**
+ * SkillSum Innovations - Attendance Management System
+ * Service Worker: network-first for the app shell (so a deploy reaches users
+ * immediately), cache-first for static assets (so the app still opens offline).
+ */
+const CACHE_NAME = 'skillsum-attendance-v2.5';
+const CORE_ASSETS = [
   './',
   './index.html',
   './Login.html',
@@ -27,7 +32,10 @@ const urlsToCache = [
   './images/icons/icon-192.png',
   './images/icons/icon-512.png',
   './images/icons/apple-touch-icon.png',
-  './manifest.json',
+  './manifest.json'
+];
+
+const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
   'https://cdn.jsdelivr.net/npm/chart.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -37,15 +45,20 @@ const urlsToCache = [
   'https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js'
 ];
 
-// Install event
 self.addEventListener('install', function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(function(cache) {
-        console.log('[SkillSum SW] Caching app shell');
-        return cache.addAll(urlsToCache.map(url => new Request(url, { cache: 'reload' }))).catch(err => {
-          console.warn('[SkillSum SW] Some static resources failed to cache during install:', err);
-        });
+        return cache.addAll(CORE_ASSETS.map(url => new Request(url, { cache: 'reload' })))
+          .catch(function(err) {
+            console.warn('[SkillSum SW] Some app shell files failed to cache:', err);
+          })
+          .then(function() {
+            return cache.addAll(CDN_ASSETS.map(url => new Request(url, { mode: 'no-cors' })))
+              .catch(function(err) {
+                console.warn('[SkillSum SW] Some CDN files failed to cache:', err);
+              });
+          });
       })
       .then(function() {
         return self.skipWaiting();
@@ -53,59 +66,72 @@ self.addEventListener('install', function(event) {
   );
 });
 
-// Fetch event with stale-while-revalidate / network-first strategy
+function isNetworkOnly(url) {
+  return url.includes('firebaseio.com') ||
+    url.includes('googleapis.com') ||
+    url.includes('identitytoolkit') ||
+    url.includes('securetoken');
+}
+
+function isAppShell(request, url) {
+  if (request.mode === 'navigate') return true;
+  return /\/(index|Login|Register|About|HowToUse)\.html$/.test(url) ||
+    /\.(js|css)$/.test(url) ||
+    /\/$/.test(url);
+}
+
 self.addEventListener('fetch', function(event) {
-  // Let Firebase Realtime Database and Auth API calls go straight to network
-  if (event.request.url.includes('firebaseio.com') ||
-      event.request.url.includes('googleapis.com') ||
-      event.request.url.includes('identitytoolkit')) {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = request.url;
+  if (isNetworkOnly(url)) return;
+
+  // Network-first: always try the live version, fall back to cache when offline.
+  if (isAppShell(request, url)) {
+    event.respondWith(
+      fetch(request)
+        .then(function(response) {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(function() {
+          return caches.match(request).then(function(cached) {
+            if (cached) return cached;
+            if (request.mode === 'navigate') return caches.match('./index.html');
+            return Response.error();
+          });
+        })
+    );
     return;
   }
 
+  // Cache-first for everything else (images, fonts, CDN libraries).
   event.respondWith(
-    caches.match(event.request)
-      .then(function(cachedResponse) {
-        if (cachedResponse) {
-          // Fetch updated version in background for next time
-          fetch(event.request).then(function(networkResponse) {
-            if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then(function(cache) {
-                cache.put(event.request, networkResponse);
-              });
-            }
-          }).catch(function() {
-            // Offline - ignore background refresh failure
-          });
-          return cachedResponse;
+    caches.match(request).then(function(cached) {
+      if (cached) return cached;
+      return fetch(request).then(function(response) {
+        if (response && (response.status === 200 || response.type === 'opaque')) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
-
-        return fetch(event.request).then(function(networkResponse) {
-          if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-            return networkResponse;
-          }
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then(function(cache) {
-            cache.put(event.request, responseToCache);
-          });
-          return networkResponse;
-        }).catch(function() {
-          // Offline fallback
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-        });
-      })
+        return response;
+      }).catch(function() {
+        return caches.match(request);
+      });
+    })
   );
 });
 
-// Activate event - clean up obsolete caches
 self.addEventListener('activate', function(event) {
   event.waitUntil(
     caches.keys().then(function(cacheNames) {
       return Promise.all(
         cacheNames.map(function(cacheName) {
           if (cacheName !== CACHE_NAME) {
-            console.log('[SkillSum SW] Deleting obsolete cache:', cacheName);
             return caches.delete(cacheName);
           }
         })

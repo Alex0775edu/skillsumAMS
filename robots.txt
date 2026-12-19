@@ -1,0 +1,3 @@
+# SkillSum Attendance Management System - private application
+User-agent: *
+Disallow: /
