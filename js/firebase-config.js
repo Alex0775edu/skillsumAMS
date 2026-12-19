@@ -375,13 +375,19 @@ const SkillSumDB = (function() {
      */
     createBackup(data) {
       const payload = JSON.stringify(data, null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `SkillSum_AMS_Backup_${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const filename = `SkillSum_AMS_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      const b64 = btoa(unescape(encodeURIComponent(payload)));
+      if (typeof SkillSumUtils !== 'undefined' && SkillSumUtils.downloadOrSaveFile) {
+        SkillSumUtils.downloadOrSaveFile(b64, filename, 'application/json');
+      } else {
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
     }
   };
 })();

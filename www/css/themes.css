@@ -1,12 +1,16 @@
 /* ==========================================================================
    SkillSum Innovations - Attendance Management System
    themes.css — Design Tokens & Theme Palettes (Light & Dark)
+   Brand Identity: Authentic SkillSum Emerald Green & Warm Cream
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Brand Primary: SkillSum Emerald & Forest Green */
+  /* ------------------------------------------------------------------------
+     SkillSum Core Brand: Authentic Forest & Emerald Green (#047857)
+     ------------------------------------------------------------------------ */
+  --primary: #047857;
   --primary-50: #ecfdf5;
   --primary-100: #d1fae5;
   --primary-200: #a7f3d0;
@@ -19,89 +23,225 @@
   --primary-900: #064e3b;
   --primary-rgb: 4, 120, 87;
 
-  /* SkillSum Cream & Warm Ivory Nuance */
+  /* ------------------------------------------------------------------------
+     SkillSum Cream & Warm Ivory Nuance (#fbfbf7 / #fbfbf5)
+     ------------------------------------------------------------------------ */
   --cream-50: #fefdf9;
   --cream-100: #fbfbf5;
   --cream-200: #f5f4ea;
   --cream-300: #ebe8d7;
+  --cream-400: #ded9c2;
 
-  /* Logo Navy / Deep Slate */
+  /* ------------------------------------------------------------------------
+     SkillSum Logo Deep Slate / Navy Anchor (#032149)
+     ------------------------------------------------------------------------ */
   --navy-900: #032149;
   --navy-800: #092c5c;
   --navy-700: #123d77;
   --navy-600: #1e5399;
 
-  /* Neutrals (Light Mode) */
+  /* ------------------------------------------------------------------------
+     Surface & Background Neutrals (Light Mode)
+     ------------------------------------------------------------------------ */
   --bg-page: #f8faf8;
+  --bg-body: #f8faf8;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
   --bg-muted: #f1f5f2;
   --border-light: #e5e9e6;
-  --border-focus: #059669;
+  --border-subtle: #edf1ee;
+  --border-focus: #047857;
 
   --text-main: #0f172a;
   --text-muted: #475569;
   --text-light: #64748b;
+  --text-subtle: #94a3b8;
   --text-inverse: #ffffff;
 
-  /* Status Tokens */
+  /* ------------------------------------------------------------------------
+     Attendance Status Tokens (All 7 Supported Statuses: P, WFH, A, L, HD, LV, H)
+     ------------------------------------------------------------------------ */
   --status-present: #059669;
   --status-present-bg: #ecfdf5;
+  --status-present-border: #a7f3d0;
+
+  --status-wfh: #0284c7;
+  --status-wfh-bg: #e0f2fe;
+  --status-wfh-border: #bae6fd;
+
   --status-absent: #e11d48;
   --status-absent-bg: #ffe4e6;
+  --status-absent-border: #fecaca;
+
   --status-late: #d97706;
   --status-late-bg: #fef3c7;
-  --status-halfday: #0284c7;
-  --status-halfday-bg: #e0f2fe;
+  --status-late-border: #fde68a;
+
+  --status-halfday: #0ea5e9;
+  --status-halfday-bg: #f0f9ff;
+  --status-halfday-border: #bae6fd;
+
   --status-leave: #7c3aed;
   --status-leave-bg: #f3e8ff;
+  --status-leave-border: #ddd6fe;
 
-  /* Elevation */
+  --status-holiday: #6366f1;
+  --status-holiday-bg: #eef2ff;
+  --status-holiday-border: #c7d2fe;
+
+  /* ------------------------------------------------------------------------
+     Android System & Viewport Safe Areas
+     ------------------------------------------------------------------------ */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Touch Accessibility Standards (Material & Android) */
+  --touch-target-min: 48px;
+  --touch-target-compact: 44px;
+  --bottom-nav-height: 64px;
+
+  /* ------------------------------------------------------------------------
+     Typography Scale
+     ------------------------------------------------------------------------ */
+  --font-family-base: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --font-2xs: 0.6875rem;    /* 11px */
+  --font-xs: 0.75rem;       /* 12px */
+  --font-sm: 0.84375rem;    /* 13.5px */
+  --font-base: 0.9375rem;   /* 15px */
+  --font-md: 1.0625rem;     /* 17px */
+  --font-lg: 1.25rem;       /* 20px */
+  --font-xl: 1.5rem;        /* 24px */
+  --font-2xl: 1.875rem;     /* 30px */
+  --font-3xl: 2.25rem;      /* 36px */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.65;
+
+  /* ------------------------------------------------------------------------
+     Spacing Scale
+     ------------------------------------------------------------------------ */
+  --spacing-3xs: 2px;
+  --spacing-2xs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 40px;
+
+  /* ------------------------------------------------------------------------
+     Corner Radii Scale
+     ------------------------------------------------------------------------ */
+  --radius-2xs: 4px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     Elevation & Shadows (Android Material You & Ambient Lighting)
+     ------------------------------------------------------------------------ */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 
-  /* Dimensions */
+  --elevation-1: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --elevation-2: 0 3px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.05);
+  --elevation-3: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.05);
+  --elevation-4: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 10px 10px -5px rgba(15, 23, 42, 0.04);
+
+  /* ------------------------------------------------------------------------
+     Layout Dimensions & Desktop Sidebar Specs
+     ------------------------------------------------------------------------ */
   --sidebar-width: 260px;
   --sidebar-collapsed-width: 72px;
   --header-height: 70px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     Focus & Interactive Rings
+     ------------------------------------------------------------------------ */
+  --focus-ring: 0 0 0 3px rgba(4, 120, 87, 0.22);
+  --focus-ring-offset: 2px;
+  --focus-ring-error: 0 0 0 3px rgba(225, 29, 72, 0.22);
 
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Dark Mode Variables */
+/* --------------------------------------------------------------------------
+   Dark Mode Palette Variables
+   -------------------------------------------------------------------------- */
 [data-theme="dark"] {
   --bg-page: #090e17;
+  --bg-body: #090e17;
   --bg-surface: #111827;
   --bg-surface-elevated: #1a2234;
   --bg-muted: #1f293d;
   --border-light: #28354b;
+  --border-subtle: #1e293b;
   --border-focus: #10b981;
 
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --text-light: #94a3b8;
+  --text-subtle: #64748b;
 
+  --cream-50: #0f172a;
   --cream-100: #131d2e;
   --cream-200: #1b263b;
+  --cream-300: #25334c;
+  --cream-400: #334464;
 
   --status-present-bg: rgba(5, 150, 105, 0.2);
+  --status-present-border: rgba(5, 150, 105, 0.35);
+
+  --status-wfh-bg: rgba(2, 132, 199, 0.2);
+  --status-wfh-border: rgba(2, 132, 199, 0.35);
+
   --status-absent-bg: rgba(225, 29, 72, 0.2);
+  --status-absent-border: rgba(225, 29, 72, 0.35);
+
   --status-late-bg: rgba(217, 119, 6, 0.2);
-  --status-halfday-bg: rgba(2, 132, 199, 0.2);
+  --status-late-border: rgba(217, 119, 6, 0.35);
+
+  --status-halfday-bg: rgba(14, 165, 233, 0.2);
+  --status-halfday-border: rgba(14, 165, 233, 0.35);
+
   --status-leave-bg: rgba(124, 58, 237, 0.2);
+  --status-leave-border: rgba(124, 58, 237, 0.35);
+
+  --status-holiday-bg: rgba(99, 102, 241, 0.2);
+  --status-holiday-border: rgba(99, 102, 241, 0.35);
 
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.6);
   --shadow-xl: 0 20px 28px -5px rgba(0, 0, 0, 0.7);
+
+  --elevation-1: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --elevation-2: 0 4px 8px rgba(0, 0, 0, 0.45);
+  --elevation-3: 0 8px 16px rgba(0, 0, 0, 0.55);
+  --elevation-4: 0 16px 28px rgba(0, 0, 0, 0.65);
+
+  --focus-ring: 0 0 0 3px rgba(16, 185, 129, 0.3);
 }
 

@@ -2,37 +2,18 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
-
-        "email": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().contains('@'))"
-        },
-
         "students": {
-          ".indexOn": ["rollNo", "name", "classId"],
-          "$studentId": {
-            ".validate": "newData.hasChildren(['id', 'name', 'rollNo'])",
-            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
-            "rollNo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50" }
-          }
-        },
-
-        "attendance": {
-          "$date": {
-            ".indexOn": [".value"]
-          }
-        },
-
-        "lockedDates": {
-          "$date": {
-            ".validate": "newData.hasChildren(['locked'])"
-          }
+          ".indexOn": ["rollNo", "name", "classId"]
         }
       }
+    },
+    "appUpdate": {
+      ".read": true,
+      ".write": false
     }
   }
 }

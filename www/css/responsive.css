@@ -917,11 +917,25 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
   }
 
   .app-header {
-    padding: 0 16px;
+    height: auto !important;
+    min-height: calc(var(--header-height, 60px) + max(20px, env(safe-area-inset-top, 24px))) !important;
+    padding-top: max(24px, env(safe-area-inset-top, 24px)) !important;
+    padding-bottom: 8px !important;
+    padding-left: max(16px, env(safe-area-inset-left, 16px)) !important;
+    padding-right: max(16px, env(safe-area-inset-right, 16px)) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: var(--z-header) !important;
+    background: var(--bg-surface) !important;
+  }
+
+  .app-sidebar {
+    padding-top: max(24px, env(safe-area-inset-top, 24px)) !important;
   }
 
   .page-content-area {
     padding: 16px;
+    padding-bottom: calc(var(--bottom-nav-height, 64px) + 76px + env(safe-area-inset-bottom, 16px));
   }
 
   .metrics-grid {
@@ -933,6 +947,7 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
     flex-direction: column;
     align-items: stretch;
     padding: 14px;
+    gap: 12px;
   }
 
   .toolbar-group {
@@ -948,6 +963,19 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
   .toolbar-group select,
   .toolbar-group input {
     width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .toolbar-actions .btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+    font-size: 0.86rem;
   }
 
   .app-footer {
@@ -962,6 +990,7 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
 @media (max-width: 480px) {
   .page-content-area {
     padding: 12px;
+    padding-bottom: calc(var(--bottom-nav-height, 64px) + 76px + env(safe-area-inset-bottom, 16px));
   }
 
   .view-header {
@@ -1049,7 +1078,8 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
 /* 5. Ultra-Small Screens (320px - 360px) */
 @media (max-width: 360px) {
   .app-header {
-    padding: 0 10px;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .view-title-group h1 {
@@ -1070,7 +1100,8 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
 /* 6. Ultra-Compact Mobile (320px - iPhone SE 1st gen) */
 @media (max-width: 320px) {
   .app-header {
-    padding: 0 8px;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
   }
 
   .view-title-group h1 {
@@ -1170,3 +1201,111 @@ body.sidebar-collapsed .app-sidebar .nav-link i,
 .print-sign-area {
   display: none;
 }
+
+/* --------------------------------------------------------------------------
+   Android Safe-Area & Viewport Responsive Utilities
+   -------------------------------------------------------------------------- */
+.safe-area-top {
+  padding-top: max(0px, env(safe-area-inset-top));
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+.safe-area-inset {
+  padding-top: max(0px, env(safe-area-inset-top));
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+
+.desktop-only {
+  display: block;
+}
+
+.mobile-only {
+  display: none !important;
+}
+
+@media (max-width: 1024px) {
+  .desktop-only {
+    display: none !important;
+  }
+  .mobile-only {
+    display: block !important;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* SKILLSUM_ATTENDANCE_FULL_LABEL_UI_V1 */
+.status-btn-group {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  max-width: 560px;
+  gap: 8px !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.status-btn {
+  min-width: 0 !important;
+  min-height: 48px !important;
+  height: auto !important;
+  padding: 9px 8px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  text-align: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .status-btn-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-width: none;
+    gap: 9px !important;
+    padding: 8px !important;
+  }
+
+  .status-btn {
+    min-height: 50px !important;
+    padding: 10px 8px !important;
+    font-size: 0.84rem !important;
+  }
+
+  .status-btn.btn-h {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .status-btn-group {
+    gap: 8px !important;
+    padding: 6px !important;
+  }
+
+  .status-btn {
+    min-height: 48px !important;
+    height: auto !important;
+    font-size: 0.78rem !important;
+    padding: 9px 5px !important;
+  }
+}
+/* END SKILLSUM_ATTENDANCE_FULL_LABEL_UI_V1 */

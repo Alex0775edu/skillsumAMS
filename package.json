@@ -7,8 +7,8 @@
     "start": "python -m http.server 8080",
     "serve": "npx serve . -p 8080",
     "server": "node backend/server.js",
-    "test": "node tests/unit/utils.test.js && node tests/unit/docs.test.js && node tests/unit/onboarding.test.js && node tests/unit/responsive-layout.test.js && node tests/unit/student-form-excel-import.test.js && node tests/unit/attendance-reports-flow.test.js && node tests/integration/attendance.test.js && node tests/integration/gmail-workspace.test.js && node tests/integration/universal-org.test.js && node tests/integration/attendance-workflow.test.js && node tests/integration/single-user-auth.test.js && node tests/integration/live-firebase-e2e.test.js && node tests/security/xss-rbac.test.js && node tests/security/phase3-security.test.js",
-    "test:unit": "node tests/unit/utils.test.js && node tests/unit/docs.test.js && node tests/unit/onboarding.test.js && node tests/unit/responsive-layout.test.js && node tests/unit/student-form-excel-import.test.js && node tests/unit/attendance-reports-flow.test.js",
+    "test": "node tests/unit/utils.test.js && node tests/unit/docs.test.js && node tests/unit/onboarding.test.js && node tests/unit/responsive-layout.test.js && node tests/unit/student-form-excel-import.test.js && node tests/unit/attendance-reports-flow.test.js && node tests/unit/profile-management.test.js && node tests/integration/attendance.test.js && node tests/integration/gmail-workspace.test.js && node tests/integration/universal-org.test.js && node tests/integration/attendance-workflow.test.js && node tests/integration/single-user-auth.test.js && node tests/integration/live-firebase-e2e.test.js && node tests/security/xss-rbac.test.js && node tests/security/phase3-security.test.js",
+    "test:unit": "node tests/unit/utils.test.js && node tests/unit/docs.test.js && node tests/unit/onboarding.test.js && node tests/unit/responsive-layout.test.js && node tests/unit/student-form-excel-import.test.js && node tests/unit/attendance-reports-flow.test.js && node tests/unit/profile-management.test.js",
     "test:integration": "node tests/integration/attendance.test.js && node tests/integration/gmail-workspace.test.js && node tests/integration/universal-org.test.js && node tests/integration/attendance-workflow.test.js && node tests/integration/single-user-auth.test.js && node tests/integration/live-firebase-e2e.test.js",
     "test:security": "node tests/security/xss-rbac.test.js && node tests/security/phase3-security.test.js",
     "lint:js": "node --check js/utils.js js/auth.js js/docs.js js/onboarding.js js/firebase-config.js js/reports.js js/app.js backend/server.js",
@@ -34,6 +34,7 @@
   },
   "homepage": "https://skillsum.in",
   "dependencies": {
+    "@capacitor-firebase/analytics": "^7.5.0",
     "@capacitor-firebase/authentication": "^7.5.0",
     "@capacitor/android": "^7.6.10",
     "@capacitor/core": "^7.6.10"

@@ -92,3 +92,8 @@ Thumbs.db
 *.rar
 *.7z
 
+
+# Android Release Signing Secrets
+*.jks
+*.keystore
+key.properties

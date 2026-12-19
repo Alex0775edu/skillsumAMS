@@ -417,7 +417,13 @@ const SkillSumReports = (function() {
       XLSX.utils.book_append_sheet(workbook, worksheet, 'SkillSum Report');
 
       const filename = `SkillSum_${reportName.replace(/\s+/g, '_')}_${startDate}_to_${endDate}.xlsx`;
-      XLSX.writeFile(workbook, filename);
+      const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (typeof SkillSumUtils !== 'undefined' && SkillSumUtils.downloadOrSaveFile) {
+        const b64 = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+        SkillSumUtils.downloadOrSaveFile(b64, filename, mime);
+      } else {
+        XLSX.writeFile(workbook, filename);
+      }
     },
 
     /**
@@ -443,15 +449,21 @@ const SkillSumReports = (function() {
         csvContent += line + '\n';
       });
 
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `SkillSum_${reportName.replace(/\s+/g, '_')}_${startDate}_to_${endDate}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      const filename = `SkillSum_${reportName.replace(/\s+/g, '_')}_${startDate}_to_${endDate}.csv`;
+      const b64 = btoa(unescape(encodeURIComponent(csvContent)));
+      if (typeof SkillSumUtils !== 'undefined' && SkillSumUtils.downloadOrSaveFile) {
+        SkillSumUtils.downloadOrSaveFile(b64, filename, 'text/csv');
+      } else {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
     },
 
     /**

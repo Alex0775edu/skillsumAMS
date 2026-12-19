@@ -246,6 +246,55 @@ const SkillSumUtils = (function() {
     };
   }
 
+  /**
+   * Universal File Download & Save Handler
+   * Works across Android WebView (via NativeFileBridge) and Desktop Browsers (via Blob download)
+   * @param {string} base64Data - Raw file data encoded in Base64
+   * @param {string} filename - Target file name (e.g. report.xlsx)
+   * @param {string} mimeType - Standard MIME type
+   * @returns {boolean}
+   */
+  function downloadOrSaveFile(base64Data, filename, mimeType) {
+    if (!base64Data || !filename) return false;
+
+    // 1. Android Native Bridge (Physical Android phone / WebView)
+    if (typeof window !== 'undefined' && window.SkillSumNativeBridge && typeof window.SkillSumNativeBridge.saveAndOpenFile === 'function') {
+      try {
+        console.log('[SkillSumNativeBridge] Saving file natively to Downloads:', filename);
+        const ok = window.SkillSumNativeBridge.saveAndOpenFile(base64Data, filename, mimeType || 'application/octet-stream');
+        if (ok) return true;
+      } catch (e) {
+        console.warn('[SkillSumNativeBridge] Native save failed, attempting browser fallback:', e);
+      }
+    }
+
+    // 2. Browser Blob Fallback (Desktop, PWA, mobile Chrome)
+    try {
+      if (typeof atob !== 'function' || typeof Blob !== 'function' || typeof URL !== 'function') {
+        return false;
+      }
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: mimeType || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      return true;
+    } catch (err) {
+      console.error('[SkillSumUtils.downloadOrSaveFile] Error saving file:', err);
+      return false;
+    }
+  }
+
   return {
     escapeHTML,
     formatDate,
@@ -254,7 +303,8 @@ const SkillSumUtils = (function() {
     calcPercentage,
     getOrgVocabulary,
     ORG_VOCABULARIES,
-    debounce
+    debounce,
+    downloadOrSaveFile
   };
 })();
 

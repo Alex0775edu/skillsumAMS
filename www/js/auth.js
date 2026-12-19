@@ -1,8 +1,8 @@
-﻿/**
+/**
  * SkillSum Innovations - Attendance Management System
  * Universal Single-User Authentication & Firebase Identity Management Module
  * Version: 2.5.0 â€” Google OAuth & Email/Password Architecture
- * 
+ *
  * Core Architectural Standards:
  * 1. ZERO user roles: No Super Admin, Admin, Teacher, or Student login roles.
  * 2. Every authenticated account is the sole owner of its private workspace (`users/${auth.uid}`).
@@ -185,6 +185,7 @@ const SkillSumAuth = (function() {
     try {
       const userCredential = await auth.signInWithEmailAndPassword(email, password);
       if (userCredential && userCredential.user) {
+        window.SkillSumAnalytics?.logEvent("login", { method: "password" });
         createUserProfile(userCredential.user);
       }
       if (onSuccess) onSuccess(userCredential.user);
@@ -218,6 +219,9 @@ const SkillSumAuth = (function() {
     try {
       const userCredential = await auth.createUserWithEmailAndPassword(email, password);
       const user = userCredential.user;
+      if (user) {
+        window.SkillSumAnalytics?.logEvent("sign_up", { method: "password" });
+      }
       if (user && displayName && typeof user.updateProfile === 'function') {
         try {
           await user.updateProfile({ displayName: displayName });
@@ -285,6 +289,7 @@ const SkillSumAuth = (function() {
         const userCredential = await auth.signInWithCredential(firebaseCredential);
 
         if (userCredential && userCredential.user) {
+          window.SkillSumAnalytics?.logEvent("login", { method: "google" });
           createUserProfile(userCredential.user);
           if (onSuccess) onSuccess(userCredential.user);
         }
@@ -321,6 +326,7 @@ const SkillSumAuth = (function() {
     try {
       const result = await auth.signInWithPopup(provider);
       if (result && result.user) {
+        window.SkillSumAnalytics?.logEvent("login", { method: "google" });
         createUserProfile(result.user);
       }
       if (onSuccess) onSuccess(result.user);
@@ -355,6 +361,7 @@ const SkillSumAuth = (function() {
     try {
       const result = await auth.getRedirectResult();
       if (result && result.user) {
+        window.SkillSumAnalytics?.logEvent("login", { method: "google" });
         createUserProfile(result.user);
         if (onSuccess) onSuccess(result.user);
         return result.user;
@@ -415,6 +422,161 @@ const SkillSumAuth = (function() {
   }
 
   /**
+   * Update Profile data in local registry, Firebase Auth user, and Realtime Database
+   */
+  async function updateProfile(uid, profileData = {}) {
+    if (!uid) throw new Error('UID is required to update profile.');
+    const registry = getRegistry();
+    const existing = registry[uid] || {};
+    const updated = {
+      ...existing,
+      ...profileData,
+      uid: uid,
+      updatedAt: new Date().toISOString()
+    };
+    registry[uid] = updated;
+    if (updated.email) {
+      registry[updated.email.toLowerCase()] = updated;
+    }
+    saveRegistry(registry);
+
+    // Update Firebase Auth user if available
+    const auth = (typeof SkillSumDB !== 'undefined') ? SkillSumDB.getAuth() : null;
+    const currentUser = auth ? auth.currentUser : null;
+    if (currentUser && currentUser.uid === uid) {
+      const updates = {};
+      if (profileData.displayName !== undefined) updates.displayName = profileData.displayName;
+      if (profileData.photoURL !== undefined) updates.photoURL = profileData.photoURL || null;
+      if (Object.keys(updates).length > 0 && typeof currentUser.updateProfile === 'function') {
+        try {
+          await currentUser.updateProfile(updates);
+        } catch (e) {
+          console.warn('[SkillSumAuth] Auth updateProfile warning:', e.message);
+        }
+      }
+    }
+
+    // Sync to Realtime Database users/${uid}/profile
+    if (typeof SkillSumDB !== 'undefined' && SkillSumDB.getDatabase) {
+      const db = SkillSumDB.getDatabase();
+      if (db) {
+        try {
+          await db.ref(`users/${uid}/profile`).update({
+            displayName: updated.displayName || '',
+            photoURL: updated.photoURL || null,
+            phone: updated.phone || '',
+            instituteName: updated.instituteName || '',
+            updatedAt: updated.updatedAt
+          });
+        } catch (err) {
+          console.warn('[SkillSumAuth] Database profile update warning:', err.message);
+        }
+      }
+    }
+
+    return updated;
+  }
+
+  /**
+   * Change Password for Email/Password Authenticated User
+   */
+  async function changePassword(currentPassword, newPassword) {
+    if (!currentPassword) throw new Error('Current password is required.');
+    if (!newPassword || newPassword.length < 6) throw new Error('New password must be at least 6 characters.');
+    if (currentPassword === newPassword) throw new Error('New password must be different from current password.');
+
+    const auth = (typeof SkillSumDB !== 'undefined') ? SkillSumDB.getAuth() : null;
+    const user = auth ? auth.currentUser : null;
+    if (!user) throw new Error('No active user session found.');
+    if (!user.email) throw new Error('No email associated with this account.');
+
+    const isGoogleOnly = user.providerData && user.providerData.some(p => p.providerId === 'google.com') && !user.providerData.some(p => p.providerId === 'password');
+    if (isGoogleOnly) {
+      throw new Error('This account is signed in via Google OAuth. Please manage your security and passwords in your Google Account settings.');
+    }
+
+    try {
+      if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth.EmailAuthProvider) {
+        const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+        await user.reauthenticateWithCredential(cred);
+      }
+      await user.updatePassword(newPassword);
+      return true;
+    } catch (err) {
+      const friendly = getFriendlyAuthError(err);
+      const e = new Error(friendly);
+      e.code = err.code;
+      throw e;
+    }
+  }
+
+  /**
+   * Update Account Email Address with Reauthentication
+   */
+  async function updateEmail(newEmail, currentPassword) {
+    const cleanEmail = String(newEmail || '').trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('Please enter a valid email address.');
+    }
+    if (!currentPassword) {
+      throw new Error('Current password is required to verify your identity.');
+    }
+
+    const auth = (typeof SkillSumDB !== 'undefined') ? SkillSumDB.getAuth() : null;
+    const user = auth ? auth.currentUser : null;
+    if (!user) throw new Error('No active user session found.');
+
+    const isGoogleOnly = user.providerData && user.providerData.some(p => p.providerId === 'google.com') && !user.providerData.some(p => p.providerId === 'password');
+    if (isGoogleOnly) {
+      throw new Error('This account is signed in via Google OAuth. Email updates are managed through your Google Account.');
+    }
+
+    if (user.email && cleanEmail === user.email.toLowerCase()) {
+      throw new Error('New email address must be different from your current email.');
+    }
+
+    try {
+      if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth.EmailAuthProvider) {
+        const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+        await user.reauthenticateWithCredential(cred);
+      }
+
+      let requiresVerification = false;
+      if (typeof user.verifyBeforeUpdateEmail === 'function') {
+        await user.verifyBeforeUpdateEmail(cleanEmail);
+        requiresVerification = true;
+      } else {
+        await user.updateEmail(cleanEmail);
+      }
+
+      // Update local registry & DB
+      const registry = getRegistry();
+      if (registry[user.uid]) {
+        registry[user.uid].email = cleanEmail;
+        registry[cleanEmail] = registry[user.uid];
+        saveRegistry(registry);
+      }
+
+      if (typeof SkillSumDB !== 'undefined' && SkillSumDB.getDatabase) {
+        const db = SkillSumDB.getDatabase();
+        if (db && !requiresVerification) {
+          await db.ref(`users/${user.uid}/profile`).update({
+            email: cleanEmail,
+            updatedAt: new Date().toISOString()
+          });
+        }
+      }
+
+      return { requiresVerification, email: cleanEmail };
+    } catch (err) {
+      const friendly = getFriendlyAuthError(err);
+      const e = new Error(friendly);
+      e.code = err.code;
+      throw e;
+    }
+  }
+
+  /**
    * Sign Out & Session Invalidation
    */
   async function signOut(onSuccess) {
@@ -464,6 +626,9 @@ const SkillSumAuth = (function() {
     determineUserStatus,
     createPendingProfile,
     createUserProfile,
+    updateProfile,
+    changePassword,
+    updateEmail,
     getFriendlyAuthError,
     resetPassword,
     sendVerificationEmail,

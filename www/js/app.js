@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SkillSum Innovations - Attendance Management System
  * Core Application Controller, UI Engine & RBAC State Machine
  */
@@ -297,8 +297,8 @@ const SkillSumApp = (function() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('skillsum_theme', theme);
     if (dom.themeToggleBtn) {
-      dom.themeToggleBtn.innerHTML = theme === 'dark' 
-        ? '<i class="fas fa-sun"></i>' 
+      dom.themeToggleBtn.innerHTML = theme === 'dark'
+        ? '<i class="fas fa-sun"></i>'
         : '<i class="fas fa-moon"></i>';
     }
     // Redraw charts if view is dashboard
@@ -345,6 +345,8 @@ const SkillSumApp = (function() {
       renderLeavesAndHolidaysView();
     } else if (viewName === 'settings') {
       renderSettingsView();
+    } else if (viewName === 'profile') {
+      renderProfileView();
     } else if (viewName === 'about') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (viewName === 'how-to-use') {
@@ -365,7 +367,7 @@ const SkillSumApp = (function() {
     return false;
   }
 
-  
+
   // =========================================================================
   // Universal Organization Support & Vocabulary Adaptation Engine
   // =========================================================================
@@ -554,12 +556,15 @@ const SkillSumApp = (function() {
       : (user ? (user.displayName || user.email) : '');
 
     if (dom.userAvatar) {
-      const photoURL = (user && user.photoURL) || (profile && profile.photoURL);
-      if (photoURL) {
+      const photoURL = (profile && profile.photoURL) || (user && user.photoURL);
+      if (photoURL && (photoURL.startsWith('http') || photoURL.startsWith('data:image/'))) {
         dom.userAvatar.innerHTML = '<img src="' + escapeHTML(photoURL) + '" alt="Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+        dom.userAvatar.style.background = 'transparent';
       } else {
-        const initial = resolvedName ? resolvedName[0].toUpperCase() : 'U';
-        dom.userAvatar.textContent = initial;
+        const initials = getUserInitials(resolvedName || (user ? user.email : 'U'));
+        dom.userAvatar.textContent = initials;
+        dom.userAvatar.style.background = 'var(--primary-700, #047857)';
+        dom.userAvatar.style.color = '#ffffff';
       }
     }
     if (dom.userName) {
@@ -706,11 +711,11 @@ const SkillSumApp = (function() {
     if (state.auditLogs.length > 200) state.auditLogs.pop();
   }
 
-  
+
   // =========================================================================
   // Hierarchy Management (Branches, Departments, Groups, Shifts)
   // =========================================================================
-  
+
   function populateBranchDropdowns() {
     const attBranchFilter = document.getElementById('att-branch-filter');
     const studBranchSelect = document.getElementById('student-input-branch');
@@ -1008,6 +1013,10 @@ const SkillSumApp = (function() {
     setElText('stat-leave-today', onLeave);
     setElText('stat-wfh-today', wfh);
     setElText('stat-attendance-pct', `${percentage}%`);
+    setElText('dash-hero-pct-mirror', `${percentage}%`);
+    setElText('dash-hero-present-mirror', present);
+    setElText('dash-hero-absent-mirror', absent);
+    setElText('dash-hero-late-mirror', late);
 
     renderBranchBreakdownSummary();
     renderRecentActivityStream();
@@ -1139,7 +1148,7 @@ const SkillSumApp = (function() {
     }
   }
 
-  
+
   function renderBranchBreakdownSummary() {
     const container = document.getElementById('dashboard-branch-breakdown-body');
     if (!container) return;
@@ -1340,38 +1349,39 @@ const SkillSumApp = (function() {
 
       const tr = document.createElement('tr');
       tr.id = `att-row-${student.rollNo}`;
+      tr.className = 'att-card-row';
       const safeRoll = escapeHTML(student.rollNo);
       tr.innerHTML = `
-        <td style="font-weight: 700; color: var(--navy-900);">${safeRoll}</td>
-        <td>
+        <td class="att-col-roll" style="font-weight: 700; color: var(--navy-900);">${safeRoll}</td>
+        <td class="att-col-student">
           <div class="student-cell">
             <div class="student-avatar">${escapeHTML((student.name && student.name[0]) || 'M')}</div>
             <div class="student-info">
               <span class="student-name">${escapeHTML(student.name)}</span>
-              <span class="student-sub">${escapeHTML(student.classId || student.class || 'General')} &bull; ${escapeHTML(student.branch || 'Main Campus')}</span>
+              <span class="student-sub"><span class="student-roll-inline">ID: ${safeRoll}</span> &bull; ${escapeHTML(student.classId || student.class || 'General')} &bull; ${escapeHTML(student.branch || 'Main Campus')}</span>
             </div>
           </div>
         </td>
-        <td>
+        <td class="att-col-status">
           <span class="badge badge-${escapeHTML(status || 'neutral')}" id="badge-${safeRoll}">${status ? escapeHTML(status.toUpperCase()) : 'NOT MARKED'}</span>
           <span id="time-${safeRoll}" style="font-size: 0.72rem; color: var(--text-light); margin-left: 6px;">${statusTime ? escapeHTML(statusTime) : ''}</span>
         </td>
-        <td>
+        <td class="att-col-actions">
           <div class="status-btn-group" id="btn-group-${safeRoll}">
-            <button class="status-btn btn-p ${status === 'present' ? 'selected' : ''}" title="Present (100%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'present')" ${isLocked ? 'disabled' : ''}>P</button>
-            <button class="status-btn btn-wfh ${status === 'wfh' ? 'selected' : ''}" title="Work From Home / Remote (100%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'wfh')" ${isLocked ? 'disabled' : ''}>WFH</button>
-            <button class="status-btn btn-a ${status === 'absent' ? 'selected' : ''}" title="Absent (0%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'absent')" ${isLocked ? 'disabled' : ''}>A</button>
-            <button class="status-btn btn-l ${status === 'late' ? 'selected' : ''}" title="Late (80%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'late')" ${isLocked ? 'disabled' : ''}>L</button>
-            <button class="status-btn btn-hd ${status === 'halfday' ? 'selected' : ''}" title="Half Day (50%)" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'halfday')" ${isLocked ? 'disabled' : ''}>HD</button>
-            <button class="status-btn btn-lv ${status === 'leave' ? 'selected' : ''}" title="Authorized Leave" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'leave')" ${isLocked ? 'disabled' : ''}>LV</button>
-            <button class="status-btn btn-h ${status === 'holiday' ? 'selected' : ''}" title="Holiday" 
-              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'holiday')" ${isLocked ? 'disabled' : ''}>H</button>
+            <button class="status-btn btn-p ${status === 'present' ? 'selected' : ''}" title="Present (100%)"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'present')" ${isLocked ? 'disabled' : ''}>Present</button>
+            <button class="status-btn btn-wfh ${status === 'wfh' ? 'selected' : ''}" title="Work From Home / Remote (100%)"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'wfh')" ${isLocked ? 'disabled' : ''}>Work From Home</button>
+            <button class="status-btn btn-a ${status === 'absent' ? 'selected' : ''}" title="Absent (0%)"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'absent')" ${isLocked ? 'disabled' : ''}>Absent</button>
+            <button class="status-btn btn-l ${status === 'late' ? 'selected' : ''}" title="Late (80%)"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'late')" ${isLocked ? 'disabled' : ''}>Late</button>
+            <button class="status-btn btn-hd ${status === 'halfday' ? 'selected' : ''}" title="Half Day (50%)"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'halfday')" ${isLocked ? 'disabled' : ''}>Half Day</button>
+            <button class="status-btn btn-lv ${status === 'leave' ? 'selected' : ''}" title="Authorized Leave"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'leave')" ${isLocked ? 'disabled' : ''}>Leave</button>
+            <button class="status-btn btn-h ${status === 'holiday' ? 'selected' : ''}" title="Holiday"
+              onclick="SkillSumApp.markAttendance('${safeRoll}', '${escapeHTML(filterSession)}', 'holiday')" ${isLocked ? 'disabled' : ''}>Holiday</button>
           </div>
         </td>
       `;
@@ -1627,22 +1637,26 @@ const SkillSumApp = (function() {
 
     try {
       const res = await SkillSumDB.saveAttendanceDate(uid, dateKey, state.attendance[dateKey], { auditLog: auditEntry });
-      
+
       if (res && res.success) {
+        window.SkillSumAnalytics?.logEvent("attendance_saved", {
+          records_count: Number(markedCount) || 0,
+          session: String(filterSession || "unknown")
+        });
         state.hasUnsavedAttendance = false;
         if (res.records) {
           state.attendance[dateKey] = res.records;
         }
         logAudit('ATTENDANCE_SAVED', `Date: ${dateKey}, Records: ${markedCount}`);
-        
+
         if (headerText) headerText.innerHTML = `<i class="fas fa-check-circle"></i> Saved (${markedCount})`;
         if (inlineText) inlineText.innerHTML = `<i class="fas fa-check-circle"></i> Saved (${markedCount})`;
 
         if (saveHeaderBtn) saveHeaderBtn.classList.remove('btn-has-unsaved');
         if (saveInlineBtn) saveInlineBtn.classList.remove('btn-has-unsaved');
 
-        const syncMsg = res.synced 
-          ? `Attendance saved & synced to Firebase Realtime Database (${markedCount} records).` 
+        const syncMsg = res.synced
+          ? `Attendance saved & synced to Firebase Realtime Database (${markedCount} records).`
           : `Attendance saved locally (${markedCount} records). Will sync to Firebase when online.`;
         showToast(syncMsg, 'success');
 
@@ -1719,8 +1733,8 @@ const SkillSumApp = (function() {
     const isLocked = state.lockedDates[dateKey] && state.lockedDates[dateKey].locked;
 
     if (lockBtn) {
-      lockBtn.innerHTML = isLocked 
-        ? '<i class="fas fa-lock-open"></i> Unlock Date' 
+      lockBtn.innerHTML = isLocked
+        ? '<i class="fas fa-lock-open"></i> Unlock Date'
         : '<i class="fas fa-lock"></i> Lock Attendance';
       lockBtn.className = isLocked ? 'btn btn-sm btn-outline-primary' : 'btn btn-sm btn-danger';
     }
@@ -1755,8 +1769,8 @@ const SkillSumApp = (function() {
       list = list.filter(s => (s.classId === filterClass) || (s.class === filterClass));
     }
     if (search) {
-      list = list.filter(s => 
-        s.rollNo.toLowerCase().includes(search) || 
+      list = list.filter(s =>
+        s.rollNo.toLowerCase().includes(search) ||
         s.name.toLowerCase().includes(search) ||
         (s.email && s.email.toLowerCase().includes(search))
       );
@@ -1771,32 +1785,50 @@ const SkillSumApp = (function() {
 
     list.forEach(s => {
       const tr = document.createElement('tr');
+      tr.className = 'student-card-row';
+      tr.id = `stud-row-${s.rollNo}`;
       const safeRoll = escapeHTML(s.rollNo);
+      const safeName = escapeHTML(s.name);
+      const safeEmail = escapeHTML(s.email || 'No email registered');
+      const safeClass = escapeHTML(s.classId || s.class || 'N/A');
+      const safeBatch = escapeHTML(s.batch || '2026-A');
+      const safeBranch = escapeHTML(s.branch || 'Main Campus');
+      const safePhone = escapeHTML(s.phone || '-');
+      const isInactive = s.status === 'inactive';
+      const statusBadge = `<span class="badge ${isInactive ? 'badge-absent' : 'badge-present'}">${isInactive ? 'Inactive' : 'Active'}</span>`;
+
       tr.innerHTML = `
-        <td style="font-weight: 700;">${safeRoll}</td>
-        <td>
+        <td class="stud-col-roll" style="font-weight: 700;">${safeRoll}</td>
+        <td class="stud-col-info">
           <div class="student-cell">
-            <div class="student-avatar">${escapeHTML(s.name[0])}</div>
+            <div class="student-avatar">${escapeHTML((s.name && s.name[0]) || 'S')}</div>
             <div class="student-info">
-              <span class="student-name">${escapeHTML(s.name)}</span>
-              <span class="student-sub">${escapeHTML(s.email || 'No email registered')}</span>
+              <span class="student-name">${safeName}</span>
+              <span class="student-sub">${safeEmail}</span>
+              <div class="student-mobile-meta">
+                <span class="meta-tag"><i class="fas fa-id-card"></i> ${safeRoll}</span>
+                <span class="meta-tag"><i class="fas fa-graduation-cap"></i> ${safeClass}</span>
+                <span class="meta-tag"><i class="fas fa-calendar-alt"></i> ${safeBatch}</span>
+                <span class="meta-tag"><i class="fas fa-map-marker-alt"></i> ${safeBranch}</span>
+                ${safePhone !== '-' ? `<span class="meta-tag"><i class="fas fa-phone"></i> ${safePhone}</span>` : ''}
+              </div>
             </div>
           </div>
         </td>
-        <td>${escapeHTML(s.classId || 'N/A')}</td>
-        <td>${escapeHTML(s.batch || '2026-A')}</td>
-        <td>${escapeHTML(s.phone || '-')}</td>
-        <td><span class="badge ${s.status === 'inactive' ? 'badge-absent' : 'badge-present'}">${escapeHTML(s.status || 'Active')}</span></td>
-        <td>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-icon-only btn-secondary" title="View Profile" onclick="SkillSumApp.openStudentProfile('${safeRoll}')">
-              <i class="fas fa-eye"></i>
+        <td class="stud-col-class">${safeClass}</td>
+        <td class="stud-col-batch">${safeBatch}</td>
+        <td class="stud-col-phone">${safePhone}</td>
+        <td class="stud-col-status">${statusBadge}</td>
+        <td class="stud-col-actions">
+          <div class="student-action-row">
+            <button class="btn btn-sm btn-secondary stud-action-btn" title="View Profile" onclick="SkillSumApp.openStudentProfile('${safeRoll}')">
+              <i class="fas fa-eye"></i> <span class="action-btn-text">View</span>
             </button>
-            <button class="btn btn-icon-only btn-secondary" title="Edit Student" onclick="SkillSumApp.openEditStudentModal('${safeRoll}')">
-              <i class="fas fa-pen"></i>
+            <button class="btn btn-sm btn-secondary stud-action-btn" title="Edit Student" onclick="SkillSumApp.openEditStudentModal('${safeRoll}')">
+              <i class="fas fa-pen"></i> <span class="action-btn-text">Edit</span>
             </button>
-            <button class="btn btn-icon-only btn-danger" title="Delete Student" onclick="SkillSumApp.deleteStudent('${safeRoll}')">
-              <i class="fas fa-trash"></i>
+            <button class="btn btn-sm btn-danger stud-action-btn" title="Delete Student" onclick="SkillSumApp.deleteStudent('${safeRoll}')">
+              <i class="fas fa-trash"></i> <span class="action-btn-text">Delete</span>
             </button>
           </div>
         </td>
@@ -1996,6 +2028,10 @@ const SkillSumApp = (function() {
       'Department / Stream'
     ];
 
+    const filenameXlsx = 'SkillSum_Student_Import_Template.xlsx';
+    const filenameCsv = 'SkillSum_Student_Import_Template.csv';
+    const mimeXlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
     if (typeof XLSX !== 'undefined') {
       const ws = XLSX.utils.aoa_to_sheet([headers]);
       ws['!cols'] = [
@@ -2009,19 +2045,96 @@ const SkillSumApp = (function() {
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Students');
-      XLSX.writeFile(wb, 'SkillSum_Student_Import_Template.xlsx');
-      showToast('Excel template downloaded: SkillSum_Student_Import_Template.xlsx', 'success');
+      const b64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+      if (typeof SkillSumUtils !== 'undefined' && SkillSumUtils.downloadOrSaveFile) {
+        SkillSumUtils.downloadOrSaveFile(b64, filenameXlsx, mimeXlsx);
+      } else {
+        XLSX.writeFile(wb, filenameXlsx);
+      }
+      showToast('Excel template saved: ' + filenameXlsx, 'success');
     } else {
       const csv = headers.join(',') + '\n';
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', 'SkillSum_Student_Import_Template.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('CSV template downloaded.', 'success');
+      const b64 = btoa(unescape(encodeURIComponent(csv)));
+      if (typeof SkillSumUtils !== 'undefined' && SkillSumUtils.downloadOrSaveFile) {
+        SkillSumUtils.downloadOrSaveFile(b64, filenameCsv, 'text/csv');
+      } else {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', filenameCsv);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+      showToast('CSV template saved: ' + filenameCsv, 'success');
+    }
+  }
+
+  /**
+   * Bulk Export Students from Directory (Excel or CSV)
+   */
+  function exportStudents(format = 'excel') {
+    if (!state.students || state.students.length === 0) {
+      showToast('No student records available to export.', 'warning');
+      return;
+    }
+
+    const headers = [
+      'Enrollment / PRN',
+      'Full Name',
+      'Email Address',
+      'Phone Number',
+      'Class / Department',
+      'Semester / Batch',
+      'Campus / Branch',
+      'Enrollment Date',
+      'Status'
+    ];
+
+    const rows = state.students.map(s => [
+      s.rollNo || '',
+      s.name || '',
+      s.email || '',
+      s.phone || '',
+      s.class || s.classId || s.department || '',
+      s.batch || '',
+      s.branch || 'Main Campus',
+      s.enrollmentDate || '',
+      s.status || 'active'
+    ]);
+
+    const dateStr = getLocalDateString();
+    const filenameXlsx = `SkillSum_Students_Directory_${dateStr}.xlsx`;
+    const filenameCsv = `SkillSum_Students_Directory_${dateStr}.csv`;
+    const mimeXlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+    if (format === 'excel' && typeof XLSX !== 'undefined') {
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = [
+        { wch: 20 },
+        { wch: 26 },
+        { wch: 28 },
+        { wch: 18 },
+        { wch: 22 },
+        { wch: 18 },
+        { wch: 20 },
+        { wch: 16 },
+        { wch: 12 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Students');
+      const b64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+      SkillSumUtils.downloadOrSaveFile(b64, filenameXlsx, mimeXlsx);
+      showToast(`Exported ${state.students.length} students to ${filenameXlsx}`, 'success');
+    } else {
+      let csv = headers.join(',') + '\n';
+      rows.forEach(r => {
+        csv += r.map(c => SkillSumUtils.escapeCSV(String(c))).join(',') + '\n';
+      });
+      const b64 = btoa(unescape(encodeURIComponent(csv)));
+      SkillSumUtils.downloadOrSaveFile(b64, filenameCsv, 'text/csv;charset=utf-8;');
+      showToast(`Exported ${state.students.length} students to ${filenameCsv}`, 'success');
     }
   }
 
@@ -2097,13 +2210,23 @@ const SkillSumApp = (function() {
 
   function handleBulkImportFile(file) {
     if (!file) return;
-    const fileName = file.name || '';
-    const isXlsx = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
-    const isCsv = fileName.endsWith('.csv');
+    const rawName = file.name || '';
+    const lowerName = rawName.toLowerCase();
+    const mime = (file.type || '').toLowerCase();
+    const isXlsx = lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls') || mime.includes('sheet') || mime.includes('excel');
+    const isCsv = lowerName.endsWith('.csv') || mime.includes('csv') || mime === 'text/plain';
 
-    if (!isXlsx && !isCsv) {
-      showToast('Unsupported format. Please upload a .xlsx or .csv file.', 'error');
-      return;
+    let treatAsXlsx = isXlsx;
+    let treatAsCsv = isCsv;
+    if (!treatAsXlsx && !treatAsCsv) {
+      if (file.size > 0 && typeof XLSX !== 'undefined') {
+        treatAsXlsx = true;
+      } else if (file.size > 0) {
+        treatAsCsv = true;
+      } else {
+        showToast('Empty or unsupported file format (' + (rawName || 'unknown') + '). Please upload a .xlsx or .csv file.', 'error');
+        return;
+      }
     }
 
     const dropzone = document.getElementById('import-dropzone');
@@ -2111,26 +2234,36 @@ const SkillSumApp = (function() {
     if (dropzone) dropzone.style.display = 'none';
     if (loader) loader.style.display = 'block';
 
-    pendingImportFileName = fileName;
+    pendingImportFileName = rawName || (treatAsXlsx ? 'students_import.xlsx' : 'students_import.csv');
 
     const reader = new FileReader();
     reader.onload = function(evt) {
       try {
         let rawRows = [];
-        if (isCsv) {
+        if (treatAsCsv) {
           const text = evt.target.result;
           rawRows = parseCsvRecords(text);
         } else {
-          if (typeof XLSX === 'undefined') {
-            throw new Error('XLSX library not loaded.');
+          try {
+            if (typeof XLSX === 'undefined') {
+              throw new Error('XLSX library not loaded.');
+            }
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+              throw new Error('The Excel workbook contains no sheets.');
+            }
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+          } catch (xlsxErr) {
+            try {
+              const decoder = new TextDecoder('utf-8');
+              const text = decoder.decode(evt.target.result);
+              rawRows = parseCsvRecords(text);
+            } catch (decErr) {
+              throw xlsxErr;
+            }
           }
-          const data = new Uint8Array(evt.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-            throw new Error('The Excel workbook contains no sheets.');
-          }
-          const sheet = workbook.Sheets[workbook.SheetNames[0]];
-          rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
         }
 
         if (!rawRows || rawRows.length === 0) {
@@ -2148,7 +2281,7 @@ const SkillSumApp = (function() {
       }
     };
 
-    if (isCsv) {
+    if (treatAsCsv) {
       reader.readAsText(file);
     } else {
       reader.readAsArrayBuffer(file);
@@ -2170,35 +2303,53 @@ const SkillSumApp = (function() {
 
     rawRows.forEach((row, idx) => {
       const rowNum = idx + 2;
+      const normRow = {};
+      if (row && typeof row === 'object') {
+        Object.keys(row).forEach(k => {
+          normRow[String(k).trim().toLowerCase()] = row[k];
+        });
+      }
+
       const prn = String(
-        row['Enrollment / PRN'] || row['Enrollment'] || row['PRN'] || 
-        row['Roll No'] || row['RollNo'] || row['Student ID'] || row['ID'] || row['rollNo'] || ''
+        row['Enrollment / PRN'] || row['Enrollment'] || row['PRN'] ||
+        row['Roll No'] || row['RollNo'] || row['Student ID'] || row['ID'] || row['rollNo'] ||
+        normRow['enrollment / prn'] || normRow['enrollment'] || normRow['prn'] ||
+        normRow['roll no'] || normRow['rollno'] || normRow['student id'] || normRow['id'] ||
+        normRow['roll number'] || normRow['roll_no'] || ''
       ).trim();
 
       const name = String(
-        row['Full Name'] || row['Name'] || row['Student Name'] || row['name'] || ''
+        row['Full Name'] || row['Name'] || row['Student Name'] || row['name'] ||
+        normRow['full name'] || normRow['name'] || normRow['student name'] || normRow['student_name'] || ''
       ).trim();
 
       const email = String(
-        row['Email Address'] || row['Email'] || row['email'] || ''
+        row['Email Address'] || row['Email'] || row['email'] ||
+        normRow['email address'] || normRow['email'] || normRow['email_address'] || ''
       ).trim();
 
       const phone = String(
-        row['Phone Number'] || row['Phone'] || row['Mobile'] || row['phone'] || ''
+        row['Phone Number'] || row['Phone'] || row['Mobile'] || row['phone'] ||
+        normRow['phone number'] || normRow['phone'] || normRow['mobile'] || normRow['contact'] || normRow['phone_number'] || ''
       ).trim();
 
       const grade = String(
-        row['Department / Grade'] || row['Class / Grade'] || row['Class'] || 
-        row['Grade'] || row['Department'] || row['classId'] || ''
+        row['Department / Grade'] || row['Class / Grade'] || row['Class'] ||
+        row['Grade'] || row['Department'] || row['classId'] ||
+        normRow['department / grade'] || normRow['class / grade'] || normRow['class'] ||
+        normRow['grade'] || normRow['department'] || normRow['classid'] || normRow['class_id'] || ''
       ).trim();
 
       const batch = String(
-        row['Semester / Course / Batch'] || row['Batch / Section'] || 
-        row['Batch'] || row['Semester'] || row['Course'] || row['batch'] || ''
+        row['Semester / Course / Batch'] || row['Batch / Section'] ||
+        row['Batch'] || row['Semester'] || row['Course'] || row['batch'] ||
+        normRow['semester / course / batch'] || normRow['batch / section'] ||
+        normRow['batch'] || normRow['semester'] || normRow['course'] || normRow['section'] || ''
       ).trim();
 
       const stream = String(
-        row['Department / Stream'] || row['Stream'] || row['Department'] || row['dept'] || ''
+        row['Department / Stream'] || row['Stream'] || row['Department'] || row['dept'] ||
+        normRow['department / stream'] || normRow['stream'] || normRow['dept'] || ''
       ).trim();
 
       const errors = [];
@@ -2936,7 +3087,7 @@ const SkillSumApp = (function() {
     }
   }
 
-  
+
   async function promptResetPassword() {
     const emailInput = document.getElementById('login-input-email');
     let email = emailInput ? emailInput.value.trim() : '';
@@ -2977,7 +3128,13 @@ const SkillSumApp = (function() {
       leaves: state.leaves,
       holidays: state.holidays,
       settings: state.settings,
-      auditLogs: state.auditLogs
+      auditLogs: state.auditLogs,
+      branches: state.branches,
+      departments: state.departments,
+      groups: state.groups,
+      shifts: state.shifts,
+      lockedDates: state.lockedDates,
+      orgType: state.orgType || 'school'
     });
     showToast('Database backup downloaded.', 'success');
   }
@@ -2985,20 +3142,449 @@ const SkillSumApp = (function() {
   function restoreDatabase(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(evt) {
+    reader.onload = async function(evt) {
       try {
         const parsed = JSON.parse(evt.target.result);
-        if (confirm('Restoring will replace current local records with the backup file. Proceed?')) {
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('File does not contain a valid JSON backup object.');
+        }
+
+        const hasValidKeys = (
+          Array.isArray(parsed.students) ||
+          (parsed.attendance && typeof parsed.attendance === 'object') ||
+          (parsed.settings && typeof parsed.settings === 'object') ||
+          Array.isArray(parsed.branches) ||
+          Array.isArray(parsed.departments)
+        );
+        if (!hasValidKeys) {
+          throw new Error('The selected file does not contain recognized SkillSum database structures (students, attendance, settings).');
+        }
+
+        const studentCount = Array.isArray(parsed.students) ? parsed.students.length : 0;
+        const confirmMsg = `Restoring will replace current institutional records with the backup file "${file.name || 'backup.json'}" (${studentCount} student records found). This change will be saved to your account. Proceed?`;
+
+        if (confirm(confirmMsg)) {
           applyLoadedData(parsed);
-          commitState('Database Restored', `Restored from file: ${file.name}`);
+          await commitState('Database Restored', `Restored from file: ${file.name || 'backup.json'}`);
           renderAllViews();
-          showToast('Database restored successfully!', 'success');
+          showToast(`Database restored successfully with ${studentCount} students!`, 'success');
         }
       } catch (err) {
         showToast('Invalid backup file: ' + err.message, 'error');
+      } finally {
+        const input = document.getElementById('restore-file-input');
+        if (input) input.value = '';
       }
     };
     reader.readAsText(file);
+  }
+
+  // =========================================================================
+  // Complete Account & Profile Management
+  // =========================================================================
+  let pendingAvatarDataUrl = null;
+
+  function getUserInitials(nameOrEmail) {
+    if (!nameOrEmail) return 'U';
+    const clean = String(nameOrEmail).trim();
+    if (clean.includes('@')) return clean.charAt(0).toUpperCase();
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  }
+
+  function renderProfileView() {
+    const user = state.currentUser || (SkillSumDB.getAuth() ? SkillSumDB.getAuth().currentUser : null);
+    const profile = state.userProfile || {};
+    const resolvedName = (typeof SkillSumAuth !== 'undefined' && SkillSumAuth.getResolvedDisplayName)
+      ? SkillSumAuth.getResolvedDisplayName(user, profile)
+      : (user ? (user.displayName || user.email) : 'User');
+
+    const email = (user && user.email) || profile.email || 'user@skillsum.in';
+    const photoURL = profile.photoURL || (user && user.photoURL);
+    const phone = profile.phone || '';
+    const institute = state.settings.instituteName || profile.instituteName || 'SkillSum Academy';
+    const uid = (user && user.uid) || profile.uid || 'local_device';
+
+    // Provider detection
+    const isGoogle = user && user.providerData && user.providerData.some(p => p.providerId === 'google.com');
+
+    // Account creation date
+    let creationDateStr = 'Active Account';
+    if (user && user.metadata && user.metadata.creationTime) {
+      try {
+        creationDateStr = new Date(user.metadata.creationTime).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      } catch (e) {}
+    } else if (profile.createdAt) {
+      try {
+        creationDateStr = new Date(profile.createdAt).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      } catch (e) {}
+    }
+
+    // Hero Avatar
+    const avatarEl = document.getElementById('profile-hero-avatar');
+    if (avatarEl) {
+      if (photoURL && (photoURL.startsWith('http') || photoURL.startsWith('data:image/'))) {
+        avatarEl.innerHTML = `<img src="${escapeHTML(photoURL)}" alt="${escapeHTML(resolvedName)}" class="profile-avatar-img">`;
+        avatarEl.style.background = 'transparent';
+      } else {
+        const initials = getUserInitials(resolvedName || email);
+        avatarEl.innerHTML = `<span id="profile-hero-initials">${escapeHTML(initials)}</span>`;
+        avatarEl.style.background = 'linear-gradient(135deg, #047857 0%, #10b981 100%)';
+        avatarEl.style.color = '#ffffff';
+      }
+    }
+
+    // Hero Info
+    const heroName = document.getElementById('profile-hero-name');
+    if (heroName) heroName.textContent = resolvedName;
+
+    const heroEmail = document.getElementById('profile-hero-email');
+    if (heroEmail) heroEmail.textContent = email;
+
+    const providerPill = document.getElementById('profile-provider-pill');
+    if (providerPill) {
+      providerPill.innerHTML = isGoogle
+        ? '<i class="fab fa-google" style="color: #ea4335;"></i> Google Account'
+        : '<i class="fas fa-envelope" style="color: var(--primary-600);"></i> Email Account';
+    }
+
+    const memberPill = document.getElementById('profile-member-since-pill');
+    if (memberPill) {
+      memberPill.innerHTML = `<i class="fas fa-calendar-alt"></i> Joined ${escapeHTML(creationDateStr)}`;
+    }
+
+    const orgPill = document.getElementById('profile-org-pill');
+    if (orgPill) {
+      orgPill.innerHTML = `<i class="fas fa-university"></i> ${escapeHTML(institute)}`;
+    }
+
+    // Card 1: Account Details
+    const infoName = document.getElementById('profile-info-fullname');
+    if (infoName) infoName.textContent = resolvedName;
+
+    const infoEmail = document.getElementById('profile-info-email');
+    if (infoEmail) infoEmail.textContent = email;
+
+    const infoPhone = document.getElementById('profile-info-phone');
+    if (infoPhone) infoPhone.textContent = phone || 'Not specified';
+
+    const infoInst = document.getElementById('profile-info-institute');
+    if (infoInst) infoInst.textContent = institute;
+
+    const infoUid = document.getElementById('profile-info-uid');
+    if (infoUid) infoUid.textContent = uid;
+  }
+
+  function openEditProfileModal() {
+    const user = state.currentUser || (SkillSumDB.getAuth() ? SkillSumDB.getAuth().currentUser : null);
+    const profile = state.userProfile || {};
+    const resolvedName = (typeof SkillSumAuth !== 'undefined' && SkillSumAuth.getResolvedDisplayName)
+      ? SkillSumAuth.getResolvedDisplayName(user, profile)
+      : (user ? (user.displayName || user.email) : '');
+
+    const nameInput = document.getElementById('edit-profile-name');
+    if (nameInput) nameInput.value = resolvedName;
+
+    const phoneInput = document.getElementById('edit-profile-phone');
+    if (phoneInput) phoneInput.value = profile.phone || '';
+
+    const instInput = document.getElementById('edit-profile-institute');
+    if (instInput) instInput.value = state.settings.instituteName || profile.instituteName || '';
+
+    pendingAvatarDataUrl = null;
+
+    // Render Preview Avatar in Modal
+    const previewEl = document.getElementById('edit-avatar-preview');
+    const photoURL = profile.photoURL || (user && user.photoURL);
+    if (previewEl) {
+      if (photoURL && (photoURL.startsWith('http') || photoURL.startsWith('data:image/'))) {
+        previewEl.innerHTML = `<img src="${escapeHTML(photoURL)}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+        previewEl.style.background = 'transparent';
+      } else {
+        const initials = getUserInitials(resolvedName || (user ? user.email : 'U'));
+        previewEl.innerHTML = `<span id="edit-avatar-preview-initials">${escapeHTML(initials)}</span>`;
+        previewEl.style.background = 'linear-gradient(135deg, #047857 0%, #10b981 100%)';
+        previewEl.style.color = '#ffffff';
+      }
+    }
+
+    openModal('edit-profile-modal');
+  }
+
+  /**
+   * Compresses and center-crops an uploaded image into a high-density 256x256 WebP/JPEG avatar (<25KB)
+   */
+  function compressAndCropAvatar(file, maxSize = 256, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      if (!file) return reject(new Error('No file selected.'));
+      const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+      const fileType = (file.type || '').toLowerCase();
+      if (!validTypes.includes(fileType)) {
+        return reject(new Error('Unsupported image format. Please select a JPG, PNG, or WebP photo.'));
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        return reject(new Error('Selected image exceeds 15MB. Please choose a smaller photo.'));
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read image file from device storage.'));
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Unable to decode image data. The file may be corrupted.'));
+        img.onload = () => {
+          try {
+            const minDim = Math.min(img.width, img.height);
+            const startX = (img.width - minDim) / 2;
+            const startY = (img.height - minDim) / 2;
+
+            const canvas = document.createElement('canvas');
+            const targetDim = Math.min(maxSize, minDim);
+            canvas.width = targetDim;
+            canvas.height = targetDim;
+
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, startX, startY, minDim, minDim, 0, 0, targetDim, targetDim);
+
+            let dataUrl = canvas.toDataURL('image/webp', quality);
+            if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve(dataUrl);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleAvatarFileSelect(file) {
+    if (!file) return;
+    try {
+      showToast('Optimizing avatar image...', 'info');
+      const dataUrl = await compressAndCropAvatar(file, 256, 0.8);
+      pendingAvatarDataUrl = dataUrl;
+
+      // Update Modal Preview
+      const previewEl = document.getElementById('edit-avatar-preview');
+      if (previewEl) {
+        previewEl.innerHTML = `<img src="${dataUrl}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+        previewEl.style.background = 'transparent';
+      }
+
+      showToast('Photo selected! Tap "Save Changes" to apply.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      const fileInput1 = document.getElementById('profile-avatar-file-input');
+      if (fileInput1) fileInput1.value = '';
+      const fileInput2 = document.getElementById('profile-avatar-camera-input');
+      if (fileInput2) fileInput2.value = '';
+    }
+  }
+
+  function removeAvatar() {
+    pendingAvatarDataUrl = ''; // empty string signals removal
+    const name = document.getElementById('edit-profile-name')?.value || 'User';
+    const previewEl = document.getElementById('edit-avatar-preview');
+    if (previewEl) {
+      const initials = getUserInitials(name);
+      previewEl.innerHTML = `<span id="edit-avatar-preview-initials">${escapeHTML(initials)}</span>`;
+      previewEl.style.background = 'linear-gradient(135deg, #047857 0%, #10b981 100%)';
+      previewEl.style.color = '#ffffff';
+    }
+    showToast('Avatar removed. Tap "Save Changes" to apply.', 'info');
+  }
+
+  async function saveProfile() {
+    const nameInput = document.getElementById('edit-profile-name');
+    const newName = nameInput ? nameInput.value.trim() : '';
+    if (!newName) {
+      showToast('Please enter your full name.', 'error');
+      if (nameInput) nameInput.focus();
+      return;
+    }
+
+    const phoneInput = document.getElementById('edit-profile-phone');
+    const newPhone = phoneInput ? phoneInput.value.trim() : '';
+
+    const instInput = document.getElementById('edit-profile-institute');
+    const newInst = instInput ? instInput.value.trim() : '';
+
+    const btnSave = document.getElementById('btn-save-profile');
+    if (btnSave) {
+      btnSave.disabled = true;
+      btnSave.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    }
+
+    try {
+      const uid = (state.currentUser && state.currentUser.uid) || (state.userProfile && state.userProfile.uid) || 'local_device';
+      const existingProfile = state.userProfile || {};
+
+      let finalPhotoURL = existingProfile.photoURL;
+      if (pendingAvatarDataUrl !== null) {
+        finalPhotoURL = pendingAvatarDataUrl || null;
+      }
+
+      const updatedProfile = await SkillSumAuth.updateProfile(uid, {
+        displayName: newName,
+        phone: newPhone,
+        instituteName: newInst,
+        photoURL: finalPhotoURL
+      });
+
+      state.userProfile = updatedProfile;
+      if (state.currentUser) {
+        state.currentUser.displayName = newName;
+        state.currentUser.photoURL = finalPhotoURL;
+      }
+
+      // If institution name changed, sync settings
+      if (newInst && newInst !== state.settings.instituteName) {
+        state.settings.instituteName = newInst;
+        await commitState('Profile Updated', `Institution name updated to ${newInst}`);
+      }
+
+      updateHeaderProfile();
+      renderProfileView();
+      closeModal('edit-profile-modal');
+      showToast('Profile updated successfully!', 'success');
+    } catch (err) {
+      showToast('Failed to save profile: ' + err.message, 'error');
+    } finally {
+      if (btnSave) {
+        btnSave.disabled = false;
+        btnSave.innerHTML = '<i class="fas fa-check"></i> Save Changes';
+      }
+    }
+  }
+
+  function openChangePasswordModal() {
+    const user = SkillSumDB.getAuth() ? SkillSumDB.getAuth().currentUser : null;
+    const isGoogleOnly = user && user.providerData && user.providerData.some(p => p.providerId === 'google.com') && !user.providerData.some(p => p.providerId === 'password');
+    if (isGoogleOnly) {
+      showToast('Your account is authenticated via Google Sign-In. You can manage your security settings directly in your Google Account.', 'info');
+      return;
+    }
+
+    const cur = document.getElementById('change-pwd-current');
+    if (cur) cur.value = '';
+    const nw = document.getElementById('change-pwd-new');
+    if (nw) nw.value = '';
+    const conf = document.getElementById('change-pwd-confirm');
+    if (conf) conf.value = '';
+
+    openModal('change-password-modal');
+  }
+
+  async function submitChangePassword() {
+    const cur = document.getElementById('change-pwd-current')?.value;
+    const nw = document.getElementById('change-pwd-new')?.value;
+    const conf = document.getElementById('change-pwd-confirm')?.value;
+
+    if (!cur) {
+      showToast('Please enter your current password.', 'error');
+      return;
+    }
+    if (!nw || nw.length < 6) {
+      showToast('New password must be at least 6 characters long.', 'error');
+      return;
+    }
+    if (nw !== conf) {
+      showToast('New password and confirmation do not match.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('btn-submit-change-pwd');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+    }
+
+    try {
+      await SkillSumAuth.changePassword(cur, nw);
+      closeModal('change-password-modal');
+      showToast('Password updated successfully! Your account is secure.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-lock"></i> Update Password';
+      }
+    }
+  }
+
+  function openUpdateEmailModal() {
+    const user = SkillSumDB.getAuth() ? SkillSumDB.getAuth().currentUser : null;
+    const isGoogleOnly = user && user.providerData && user.providerData.some(p => p.providerId === 'google.com') && !user.providerData.some(p => p.providerId === 'password');
+    if (isGoogleOnly) {
+      showToast('Your account is authenticated via Google Sign-In. Email management is handled directly through your Google Account.', 'info');
+      return;
+    }
+
+    const curEmail = document.getElementById('update-email-current');
+    if (curEmail) curEmail.value = (user && user.email) || '';
+    const newEmail = document.getElementById('update-email-new');
+    if (newEmail) newEmail.value = '';
+    const pwd = document.getElementById('update-email-password');
+    if (pwd) pwd.value = '';
+
+    openModal('update-email-modal');
+  }
+
+  async function submitUpdateEmail() {
+    const newEmail = document.getElementById('update-email-new')?.value.trim();
+    const pwd = document.getElementById('update-email-password')?.value;
+
+    if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      showToast('Please enter a valid new email address.', 'error');
+      return;
+    }
+    if (!pwd) {
+      showToast('Please enter your current password to verify your identity.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('btn-submit-update-email');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+    }
+
+    try {
+      const res = await SkillSumAuth.updateEmail(newEmail, pwd);
+      closeModal('update-email-modal');
+      if (res && res.requiresVerification) {
+        showToast(`Verification email dispatched to ${newEmail}. Please click the confirmation link to complete the update.`, 'info');
+      } else {
+        if (state.currentUser) state.currentUser.email = newEmail;
+        if (state.userProfile) state.userProfile.email = newEmail;
+        updateHeaderProfile();
+        renderProfileView();
+        showToast('Email address updated successfully!', 'success');
+      }
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check"></i> Submit Update';
+      }
+    }
   }
 
   // =========================================================================
@@ -3006,8 +3592,8 @@ const SkillSumApp = (function() {
   // =========================================================================
   function handleGlobalSearch(term) {
     if (!term || term.length < 2) return;
-    const student = state.students.find(s => 
-      s.rollNo.toLowerCase() === term.toLowerCase() || 
+    const student = state.students.find(s =>
+      s.rollNo.toLowerCase() === term.toLowerCase() ||
       s.name.toLowerCase().includes(term.toLowerCase())
     );
     if (student) {
@@ -3032,7 +3618,7 @@ const SkillSumApp = (function() {
     if (!dom.toastContainer) return;
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    
+
     let icon = 'fa-check-circle';
     if (type === 'error') icon = 'fa-exclamation-circle';
     else if (type === 'warning') icon = 'fa-exclamation-triangle';
@@ -3163,6 +3749,7 @@ function initPWA() {
     handleBulkImport,
     handleBulkImportFile,
     downloadExcelTemplate,
+    exportStudents,
     openImportModal,
     resetImportModal,
     confirmBulkImport,
@@ -3181,6 +3768,15 @@ function initPWA() {
     refreshApprovalStatus,
     backupDatabase,
     restoreDatabase,
+    renderProfileView,
+    openEditProfileModal,
+    handleAvatarFileSelect,
+    removeAvatar,
+    saveProfile,
+    openChangePasswordModal,
+    submitChangePassword,
+    openUpdateEmailModal,
+    submitUpdateEmail,
     resetOnboardingTour,
     startProductTour,
     handleOrgTypeChange,
@@ -3201,5 +3797,3 @@ function initPWA() {
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', SkillSumApp.init);
-
-
