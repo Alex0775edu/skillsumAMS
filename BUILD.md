@@ -1,97 +1,74 @@
-# Building the Android APK / AAB
+# Android app build karne ka tarika
 
-The Android app is a Capacitor shell around the web app in this repository.
-`www/` is what gets bundled into the APK, so the web files have to be copied
-there before every build. `npm run sync:www` does that for you.
+App Capacitor shell hai jo `www/` folder ke web app ko APK me daalta hai.
+**`www/` repo me already synced hai** (index.html, css/mobile.css, js/native.js sab
+latest), isliye `npm` chalane ki zarurat nahi. Seedha Android Studio ya Gradle se
+build karo.
 
-These steps are for a **Windows** laptop (PowerShell). macOS/Linux: same
-commands, use `./gradlew` instead of `.\gradlew.bat`.
+Agar baad me HTML/CSS/JS badlo, to root files ke saath `www/` bhi update karna
+(ya Node ho to `npm run android:sync` chala dena).
 
-## 1. Install once
+---
 
-| Tool | Version | Notes |
-|---|---|---|
-| Node.js | 20 or newer | https://nodejs.org |
-| JDK | **17** | Capacitor 7 needs 17. Android Studio bundles one (Settings → Build Tools → Gradle → Gradle JDK). |
-| Android SDK | Platform 35 + Build-Tools 35 | Easiest: install Android Studio, then SDK Manager. |
-| Gradle | not needed | The repo ships the Gradle wrapper (`gradlew.bat`). |
+## 1. VS Code terminal se (copy-paste)
 
-Set the SDK path once (replace with your own folder):
+VS Code me project folder kholo (`Ctrl + ~` se terminal). JDK 17 aur Android SDK
+pehle se installed hain.
 
 ```powershell
-setx ANDROID_HOME "$env:LOCALAPPDATA\Android\Sdk"
-setx PATH "$env:PATH;$env:LOCALAPPDATA\Android\Sdk\platform-tools"
-```
+# 1) latest code
+git pull
 
-Close and reopen PowerShell, then check:
-
-```powershell
-java -version
-adb --version
-```
-
-## 2. Copy the web app into the Android project
-
-```powershell
-npm install
-npm run android:sync
-```
-
-`npm run android:sync` = `npm run sync:www` (root → `www/`) + `npx cap sync android`
-(plugin registration + `www/` → `android/app/src/main/assets/public`).
-
-Run it after **every** change to HTML/CSS/JS. Skipping it is the usual reason
-"my fix is not in the APK".
-
-## 3. Version bump (every release)
-
-`android/app/build.gradle`:
-
-```gradle
-versionCode 3          // must increase by 1 for every upload
-versionName "1.2"      // what users see
-```
-
-## 4. Create the signing keystore (once, keep it safe)
-
-```powershell
-keytool -genkey -v -keystore skillsum-release.keystore -alias skillsum `
-  -keyalg RSA -keysize 2048 -validity 10000
-```
-
-- Store `skillsum-release.keystore` **outside the repo** (never commit it).
-- Back it up. If it is lost you cannot update the app on Play Store again.
-- Remember the store password and the key password.
-
-## 5a. Build a signed APK (sideload / direct download)
-
-Easiest: open the `android/` folder in Android Studio →
-**Build → Generate Signed Bundle / APK → APK →** pick the keystore → **release**.
-
-Command line, unsigned build first:
-
-```powershell
+# 2) purana build saaf karo
 cd android
+.\gradlew.bat clean
+
+# 3) release APK banao (unsigned)
 .\gradlew.bat assembleRelease
 ```
 
-Output: `android\app\build\outputs\apk\release\app-release-unsigned.apk`
+APK yahan banti hai:
 
-Sign and align it:
+```
+android\app\build\outputs\apk\release\app-release-unsigned.apk
+```
+
+### Keystore (sirf pehli baar)
+
+Agar `skillsum-release.keystore` nahi hai to banao — **repo ke bahar** rakho
+(jaise `C:\keys\`). Password khud daalna, yaad rakhna:
+
+```powershell
+keytool -genkey -v -keystore C:\keys\skillsum-release.keystore -alias skillsum `
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+### Sign + align karo
 
 ```powershell
 $sdk = "$env:LOCALAPPDATA\Android\Sdk"
-& "$sdk\build-tools\35.0.0\zipalign.exe" -v -p 4 `
+$bt  = "$sdk\build-tools\35.0.0"      # apna build-tools version daalo
+
+& "$bt\zipalign.exe" -v -p 4 `
   app\build\outputs\apk\release\app-release-unsigned.apk `
   app\build\outputs\apk\release\app-release-aligned.apk
 
-& "$sdk\build-tools\35.0.0\apksigner.bat" sign `
-  --ks ..\..\skillsum-release.keystore --ks-key-alias skillsum `
-  --out app\build\outputs\apk\release\SkillSum-Attendance-1.2.apk `
+& "$bt\apksigner.bat" sign `
+  --ks C:\keys\skillsum-release.keystore --ks-key-alias skillsum `
+  --out app\build\outputs\apk\release\SkillSum-Attendance-1.2.3.apk `
   app\build\outputs\apk\release\app-release-aligned.apk
 ```
 
-## 5b. Build an AAB (required for Play Store)
+Check karo signature theek hai:
+
+```powershell
+& "$bt\apksigner.bat" verify --print-certs `
+  app\build\outputs\apk\release\SkillSum-Attendance-1.2.3.apk
+```
+
+Final APK: `android\app\build\outputs\apk\release\SkillSum-Attendance-1.2.3.apk`
+
+### Play Store ke liye AAB
 
 ```powershell
 cd android
@@ -99,40 +76,89 @@ cd android
 ```
 
 Output: `android\app\build\outputs\bundle\release\app-release.aab`
-Sign it in Android Studio (Build → Generate Signed Bundle) or with `jarsigner`.
+(Android Studio se sign karna: Build → Generate Signed Bundle → AAB.)
 
-## 6. Publish the release
+### Release publish
 
-1. Go to https://github.com/Alex0775edu/SkillSum-Attendance-Releases/releases
-2. **Draft a new release** → tag `v1.2` → title `v1.2`
-3. Attach `SkillSum-Attendance-1.2.apk`
-4. Release notes: list what changed (login, attendance marking, mobile layout,
-   back button, status bar).
-5. Publish.
+https://github.com/Alex0775edu/SkillSum-Attendance-Releases/releases →
+**Draft a new release** → tag `v1.2.3` → APK attach → notes likho → Publish.
 
-## 7. What is already wired in the code
+---
 
-- `capacitor.config.json` — app id `in.skillsum.attendance`, light background,
-  mixed content blocked.
-- `AndroidManifest.xml` — `allowBackup=false`, `usesCleartextTraffic=false`,
-  only the INTERNET permission.
-- `res/values/styles.xml` — green status/navigation bar with light icons and a
-  proper splash theme (`postSplashScreenTheme`), so the app does not open with a
-  grey strip or a stuck splash.
-- `res/values/colors.xml` — the brand colours the theme references. **The build
-  fails without this file**, so keep it.
-- `js/native.js` — Android hardware back button (close dialog → dashboard →
-  exit) and status bar colour. Uses the `@capacitor/app` plugin.
-- `css/mobile.css` — safe-area padding for the notch/status bar, header layout
-  on phones, touch target sizes and spacing.
+## 2. Android Studio se (bina terminal)
 
-## 8. Common errors
+1. Android Studio → **Open** → is repo ka `android` folder select karo.
+2. Gradle sync hone do (JDK 17: Settings → Build Tools → Gradle → Gradle JDK).
+3. **Build → Generate Signed Bundle / APK**
+4. **APK** select karo → Next
+5. Keystore path (`C:\keys\skillsum-release.keystore`), alias `skillsum`, passwords
+6. **release** build variant → Finish
+7. APK yahan milegi: `android\app\build\outputs\apk\release\`
+
+Play Store ke liye step 4 me **Android App Bundle** select karo.
+
+---
+
+## 3. Antigravity / AI agent ko dene ke liye prompt
+
+```
+Build and sign the release APK for this Android project.
+
+Project: the repository root is the current working directory; the Android
+project is in ./android (Capacitor app, applicationId in.skillsum.attendance).
+
+Environment: Windows with JDK 17 and the Android SDK already installed
+(ANDROID_HOME set). No npm/Node is required — the web app is already copied
+into www/ and synced.
+
+Do this:
+1. cd android
+2. Run: .\gradlew.bat clean assembleRelease
+3. If the build fails, show me the exact error and fix only what is needed
+   (do not upgrade Gradle, AGP or Capacitor versions).
+4. Sign the APK with the existing keystore at C:\keys\skillsum-release.keystore,
+   alias "skillsum". If that keystore does not exist, create it with keytool
+   (RSA 2048, validity 10000) and ask me for the passwords — never hardcode
+   or print them.
+5. Use zipalign (4-byte alignment) and apksigner from build-tools to produce
+   android\app\build\outputs\apk\release\SkillSum-Attendance-1.2.3.apk
+6. Run apksigner verify --print-certs on the final APK and show me the output.
+7. Tell me the final APK path and its file size.
+
+Do not change app code, version numbers (versionCode 4 / versionName 1.2.3),
+or any Firebase configuration.
+```
+
+---
+
+## 4. Version bump (har naye release pe)
+
+`android/app/build.gradle`:
+
+```gradle
+versionCode 5          // har upload pe +1
+versionName "1.2.4"
+```
+
+Abhi `versionCode 4` / `versionName "1.2.3"` hai (pichhla release v1.2.2 tha).
+Agar Play Store / installed app ka versionCode 4 se zyada nikle to ise usse
+bada karo, warna update install nahi hoga.
+
+## 5. Jo code me already set hai
+
+- `capacitor.config.json` — app id `in.skillsum.attendance`, light background, mixed content off
+- `AndroidManifest.xml` — `allowBackup=false`, `usesCleartextTraffic=false`, sirf INTERNET permission
+- `res/values/colors.xml` — brand colours (is file ke bina build fail hota hai)
+- `res/values/styles.xml` — green status/navigation bar, light icons, splash theme
+- `js/native.js` — hardware back button (dialog → dashboard → exit) + status bar colour
+- `css/mobile.css` — safe-area (notch), header layout, touch targets, spacing
+
+## 6. Common errors
 
 | Error | Fix |
 |---|---|
-| `SDK location not found` | `ANDROID_HOME` not set, or `android/local.properties` missing. Add `sdk.dir=C:\\Users\\<you>\\AppData\\Local\\Android\\Sdk`. |
-| `Unsupported class file major version` | Wrong JDK. Use JDK 17 (`java -version`). |
-| `resource color/colorPrimary not found` | `res/values/colors.xml` is missing — restore it. |
-| `@capacitor/app not found` while syncing | Run `npm install` before `npm run android:sync`. |
-| Fix not visible in the app | You skipped `npm run android:sync`, or installed an older APK. |
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Uninstall the old app first, or sign with the same keystore as before. |
+| `SDK location not found` | `android/local.properties` me `sdk.dir=C:\\Users\\<you>\\AppData\\Local\\Android\\Sdk` |
+| `Unsupported class file major version` | JDK 17 chuno (Gradle JDK setting) |
+| `resource color/colorPrimary not found` | `res/values/colors.xml` missing hai |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Purani app uninstall karo, ya wahi keystore use karo |
+| Fix app me nahi dikh raha | `www/` update nahi hua, ya purani APK install hai |
