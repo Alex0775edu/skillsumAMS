@@ -1,7 +1,7 @@
 {
   "name": "skillsum-attendance-management-system",
   "version": "2.4.0",
-  "description": "Enterprise Attendance Management System by SkillSum Innovations — Innovate. Build. Grow.",
+  "description": "Enterprise Attendance Management System by SkillSum Innovations \u2014 Innovate. Build. Grow.",
   "main": "index.html",
   "scripts": {
     "start": "python -m http.server 8080",
@@ -12,7 +12,9 @@
     "test:integration": "node tests/integration/attendance.test.js && node tests/integration/gmail-workspace.test.js && node tests/integration/universal-org.test.js && node tests/integration/attendance-workflow.test.js && node tests/integration/single-user-auth.test.js && node tests/integration/live-firebase-e2e.test.js",
     "test:security": "node tests/security/xss-rbac.test.js && node tests/security/phase3-security.test.js",
     "lint:js": "node --check js/utils.js js/auth.js js/docs.js js/onboarding.js js/firebase-config.js js/reports.js js/app.js backend/server.js",
-    "ci": "npm run lint:js && npm run test"
+    "ci": "npm run lint:js && npm run test",
+    "sync:www": "node scripts/sync-www.js",
+    "android:sync": "npm run sync:www && npx cap sync android"
   },
   "repository": {
     "type": "git",
@@ -36,7 +38,8 @@
   "dependencies": {
     "@capacitor-firebase/authentication": "^7.5.0",
     "@capacitor/android": "^7.6.10",
-    "@capacitor/core": "^7.6.10"
+    "@capacitor/core": "^7.6.10",
+    "@capacitor/app": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.10",
