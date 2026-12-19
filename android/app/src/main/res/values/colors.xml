@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand palette used by the Android theme. Without this file the build
+         fails with "resource color/colorPrimary not found". -->
+    <color name="colorPrimary">#047857</color>
+    <color name="colorPrimaryDark">#065F46</color>
+    <color name="colorAccent">#0D9488</color>
+    <color name="splashBackground">#F6F7F2</color>
+</resources>
