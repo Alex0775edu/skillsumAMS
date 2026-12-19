@@ -44,6 +44,12 @@ const SkillSumDB = (function() {
   }
 
   // Offline Synchronization Queue & User-Isolated Storage
+  // Firebase Realtime Database keys cannot contain . # $ / [ ] and cannot be empty.
+  function isValidDbKey(key) {
+    const k = String(key === undefined || key === null ? '' : key);
+    return k.length > 0 && k.length <= 768 && !/[.#$/\[\]]/.test(k);
+  }
+
   function getStorageKey(uid) {
     if (!uid) return 'skillsum_local_state_active';
     const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -248,18 +254,40 @@ const SkillSumDB = (function() {
 
       if (isAuthenticated && navigator.onLine) {
         try {
-          // Direct atomic write to the targeted date node
-          await database.ref(`users/${uid}/attendance/${dateKey}`).set(mergedDayMap);
-          await database.ref(`users/${uid}/lastUpdated`).set(local.lastUpdated);
-          if (metadata.auditLog) {
-            await database.ref(`users/${uid}/auditLogs`).set(local.auditLogs.slice(0, 50));
+          // Per-record multi-path update: two devices (or two staff members) saving
+          // different members for the same day now merge instead of overwriting the
+          // whole date node, so concurrent saves no longer lose records.
+          const updates = {};
+          let skipped = 0;
+          Object.keys(mergedDayMap).forEach(rollNo => {
+            if (!isValidDbKey(rollNo)) {
+              skipped++;
+              return;
+            }
+            updates[`attendance/${dateKey}/${rollNo}`] = mergedDayMap[rollNo];
+          });
+          if (skipped > 0) {
+            console.warn(`[SkillSum AMS] ${skipped} attendance record(s) skipped: member ID cannot be used as a database key`);
           }
-          console.log(`[SkillSum AMS] Firebase successfully persisted ${recordCount} records for ${dateKey}`);
-          return { success: true, synced: true, count: recordCount, records: mergedDayMap };
+          if (Object.keys(updates).length > 0) {
+            updates.lastUpdated = local.lastUpdated;
+            await database.ref('users/' + uid).update(updates);
+          }
+          if (metadata.auditLog) {
+            // Transaction so simultaneous audit writes append instead of wiping each other
+            await database.ref(`users/${uid}/auditLogs`).transaction(current => {
+              const list = Array.isArray(current) ? current : [];
+              list.unshift(metadata.auditLog);
+              return list.slice(0, 50);
+            });
+          }
+          console.log(`[SkillSum AMS] Firebase persisted ${recordCount - skipped} record(s) for ${dateKey}`);
+          return { success: true, synced: true, count: recordCount, records: mergedDayMap, skipped };
         } catch (err) {
           console.error('[SkillSum AMS] Firebase attendance write error:', err);
-          // Do not show success if Firebase persistence fails
-          return { success: false, synced: false, error: err.message, count: recordCount };
+          // Queue the change so it is retried instead of silently staying on this device
+          queueOfflineChange(activeUid, 'SAVE_ATTENDANCE_DATE', { dateKey, dayAttendanceMap: mergedDayMap, metadata });
+          return { success: false, synced: false, queued: true, error: err.message, count: recordCount };
         }
       } else {
         if (isAuthenticated && !navigator.onLine) {
@@ -308,13 +336,12 @@ const SkillSumDB = (function() {
 
       if (isAuthenticated && navigator.onLine) {
         try {
-          await database.ref('users/' + uid).update({
+          const updates = {
             branches: normalized.branches,
             departments: normalized.departments,
             groups: normalized.groups,
             shifts: normalized.shifts,
             students: normalized.students,
-            attendance: normalized.attendance,
             systemTitle: normalized.settings.systemTitle,
             settings: normalized.settings,
             leaves: normalized.leaves,
@@ -322,7 +349,13 @@ const SkillSumDB = (function() {
             auditLogs: normalized.auditLogs.slice(-200),
             lockedDates: normalized.lockedDates,
             lastUpdated: normalized.lastUpdated
+          };
+          // Write attendance one date at a time: a date this device has never seen
+          // (saved from another device) is no longer wiped by a settings save.
+          Object.keys(normalized.attendance || {}).forEach(dateKey => {
+            updates[`attendance/${dateKey}`] = normalized.attendance[dateKey];
           });
+          await database.ref('users/' + uid).update(updates);
           return { success: true, synced: true };
         } catch (err) {
           console.error('[SkillSum AMS] Firebase write error, queued locally:', err);
@@ -344,29 +377,64 @@ const SkillSumDB = (function() {
     async flushOfflineQueue(uid) {
       const activeUid = uid || (auth && auth.currentUser && auth.currentUser.uid);
       if (!isFirebaseAvailable || !database || !auth || !auth.currentUser || !activeUid || activeUid !== auth.currentUser.uid || !navigator.onLine) return;
+      const qKey = getQueueKey(activeUid);
+      let queue = [];
       try {
-        const qKey = getQueueKey(activeUid);
-        const queue = JSON.parse(localStorage.getItem(qKey) || '[]');
-        if (queue.length > 0) {
-          console.log(`[SkillSum AMS] Syncing ${queue.length} offline operations for user ${activeUid}...`);
-          const local = getLocalState(activeUid);
-          if (local) {
-            await database.ref('users/' + activeUid).update({
-              students: local.students,
-              attendance: local.attendance,
-              settings: local.settings,
-              leaves: local.leaves,
-              holidays: local.holidays,
-              auditLogs: local.auditLogs,
-              lockedDates: local.lockedDates,
-              lastUpdated: local.lastUpdated
+        queue = JSON.parse(localStorage.getItem(qKey) || '[]');
+      } catch (e) {
+        queue = [];
+      }
+      if (!Array.isArray(queue) || queue.length === 0) return;
+
+      console.log(`[SkillSum AMS] Syncing ${queue.length} offline operation(s) for user ${activeUid}...`);
+      const remaining = [];
+
+      for (const op of queue) {
+        try {
+          if (op.type === 'SAVE_ATTENDANCE_DATE' && op.payload && op.payload.dateKey) {
+            // Replay per record, so a replay never overwrites what another device saved
+            const updates = {};
+            const records = op.payload.dayAttendanceMap || {};
+            Object.keys(records).forEach(rollNo => {
+              if (isValidDbKey(rollNo)) {
+                updates[`attendance/${op.payload.dateKey}/${rollNo}`] = records[rollNo];
+              }
             });
+            if (Object.keys(updates).length > 0) {
+              updates.lastUpdated = Date.now();
+              await database.ref('users/' + activeUid).update(updates);
+            }
+          } else if (op.type === 'FULL_SYNC' && op.payload) {
+            const snapshot = op.payload;
+            const updates = { lastUpdated: snapshot.lastUpdated || Date.now() };
+            ['branches', 'departments', 'groups', 'shifts', 'students', 'leaves', 'holidays', 'auditLogs', 'lockedDates', 'settings'].forEach(field => {
+              if (snapshot[field] !== undefined) updates[field] = snapshot[field];
+            });
+            if (snapshot.settings && snapshot.settings.systemTitle) {
+              updates.systemTitle = snapshot.settings.systemTitle;
+            }
+            // Attendance is replayed per date only; never a whole-tree overwrite
+            Object.keys(snapshot.attendance || {}).forEach(dateKey => {
+              updates[`attendance/${dateKey}`] = snapshot.attendance[dateKey];
+            });
+            await database.ref('users/' + activeUid).update(updates);
           }
+        } catch (err) {
+          console.error('[SkillSum AMS] Offline operation replay failed, keeping it queued:', err);
+          remaining.push(op);
+        }
+      }
+
+      try {
+        if (remaining.length > 0) {
+          localStorage.setItem(qKey, JSON.stringify(remaining));
+          console.warn(`[SkillSum AMS] ${remaining.length} offline operation(s) still pending`);
+        } else {
           localStorage.removeItem(qKey);
           console.log('[SkillSum AMS] Offline sync complete');
         }
-      } catch (err) {
-        console.error('[SkillSum AMS] Error syncing offline queue:', err);
+      } catch (e) {
+        console.error('[SkillSum AMS] Could not update offline queue:', e);
       }
     },
 
