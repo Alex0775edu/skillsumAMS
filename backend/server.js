@@ -32,9 +32,20 @@ const rateLimits = {
   admin: { windowMs: 60 * 1000, max: 10 }
 };
 const ipHitTable = new Map();
+const MAX_TRACKED_CLIENTS = 10000;
+
+function pruneRateLimitTable(now) {
+  if (ipHitTable.size <= MAX_TRACKED_CLIENTS) return;
+  for (const [key, stamps] of ipHitTable) {
+    const last = stamps[stamps.length - 1] || 0;
+    if (now - last > 60 * 60 * 1000) ipHitTable.delete(key);
+  }
+  if (ipHitTable.size > MAX_TRACKED_CLIENTS) ipHitTable.clear();
+}
 
 function checkRateLimit(ip, type = 'general') {
   const now = Date.now();
+  pruneRateLimitTable(now);
   const rule = rateLimits[type] || rateLimits.general;
   const key = `${ip}:${type}`;
 
@@ -120,7 +131,10 @@ function sendJson(res, statusCode, data) {
 const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const pathname = parsedUrl.pathname;
-  const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+  // X-Forwarded-For is client-controlled unless a trusted proxy sets it.
+  const trustProxy = process.env.TRUST_PROXY === '1';
+  const forwarded = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const clientIp = (trustProxy && forwarded) ? forwarded : (req.socket.remoteAddress || '127.0.0.1');
   const requestOrigin = req.headers['origin'];
 
   setSecurityHeaders(res, requestOrigin);
@@ -168,9 +182,23 @@ const server = http.createServer(async (req, res) => {
     // 2. Admin User Role Assignment (Requires Secret Token / Super Admin Claim)
     if (req.method === 'POST' && pathname === '/api/auth/approve-user') {
       const authHeader = req.headers['authorization'] || '';
-      const secretToken = process.env.ADMIN_GATEWAY_SECRET || 'skillsum_enterprise_secret_token';
-      
-      if (!authHeader.startsWith('Bearer ') || authHeader.slice(7) !== secretToken) {
+      const secretToken = process.env.ADMIN_GATEWAY_SECRET;
+
+      // Fail closed: no built-in default secret is ever accepted.
+      if (!secretToken) {
+        sendJson(res, 503, {
+          error: 'Service Unavailable',
+          message: 'Admin gateway is not configured (ADMIN_GATEWAY_SECRET unset).'
+        });
+        return;
+      }
+
+      const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+      const providedBuf = Buffer.from(String(provided));
+      const secretBuf = Buffer.from(String(secretToken));
+      const secretMatches = providedBuf.length === secretBuf.length && crypto.timingSafeEqual(providedBuf, secretBuf);
+
+      if (!secretMatches) {
         sendJson(res, 401, {
           error: 'Unauthorized',
           message: 'Valid Administrator bearer credential required.'
@@ -198,15 +226,12 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      // In production with firebase-admin installed:
-      // await admin.auth().setCustomUserClaims(targetUid, { role, status: 'approved', institutionId });
-
-      sendJson(res, 200, {
-        success: true,
-        message: `User ${targetUid} approved with role '${role}'.`,
-        assignedRole: role,
-        institutionId: institutionId || 'inst_main',
-        assignedClasses: assignedClasses || [],
+      // This gateway has no firebase-admin credentials, so it cannot change an
+      // account. Answer honestly instead of returning a fake success.
+      sendJson(res, 501, {
+        error: 'Not Implemented',
+        message: 'Role assignment requires a Firebase Admin service account; this gateway does not modify accounts.',
+        requestedRole: role,
         timestamp: new Date().toISOString()
       });
       return;
