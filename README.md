@@ -1,14 +1,18 @@
 # SkillSum Attendance Management System
 
-**Official Production Software by SkillSum Innovations**  
-*Innovate. Build. Grow. — Building Mastery & Success.*  
-Website: [https://skillsum.in](https://skillsum.in) | Instagram: [@skillsum.inn](https://instagram.com/skillsum.inn) | YouTube: [@skillsum-in](https://youtube.com/@skillsum-in)
+Attendance and student records system for schools, colleges and coaching institutes, built by [SkillSum Innovations](https://skillsum.in).
 
----
+| | |
+| --- | --- |
+| Web app (live) | [attendance-system-five-fawn.vercel.app](https://attendance-system-five-fawn.vercel.app) |
+| Android app | v1.2.7 APK in [SkillSum-Attendance-Releases](https://github.com/Alex0775edu/SkillSum-Attendance-Releases) |
+| Source version in this repo | **1.2.4** (versionCode 8) |
+
+The 1.2.5 and 1.2.7 Android builds were made from a newer local tree that has not been pushed here yet, so this repository is behind the released APK. Everything below describes the code in this repository.
 
 ## 🚀 Overview
 
-**SkillSum Attendance Management System** is an enterprise-grade, modern SaaS attendance and student lifecycle platform. Designed for schools, colleges, coaching institutes, universities, and commercial educational organizations, it provides real-time turnout tracking, smart multi-status attendance marking, role-based access control (RBAC), advanced reports, and offline-first PWA reliability.
+**SkillSum Attendance Management System** is a web and Android app for tracking attendance and student records. It is built for schools, colleges, coaching institutes and universities, and covers live turnout numbers, multi-status attendance marking, role-based access control (RBAC), reports, and offline-first use as a PWA.
 
 ---
 
@@ -136,9 +140,9 @@ skillsum-attendance/
 
 ### 1. Clone & Setup
 ```bash
-git clone https://github.com/skillsum-innovations/attendance-system.git
-cd attendance-system
-cp .env.example .env
+git clone https://github.com/Alex0775edu/skillsumAMS.git
+cd skillsumAMS
+cp .env.example .env   # optional: only needed if you point the app at your own Firebase project
 ```
 
 ### 2. Run Local Development Server
@@ -167,19 +171,17 @@ npm run ci
 
 ## 🔒 Security & Git Policies
 
-1. **Zero Secret Commits**: Never commit `.env`, `*serviceAccount*.json`, or private cloud credentials.
-2. **Branching Model**:
-   - `main`: Protected production branch.
-   - `develop`: Staging & integration branch.
-   - `feature/*`: Feature branches.
-   - `fix/*`: Bugfix branches.
-3. **CI Validation**: Every pull request must pass the GitHub Actions CI pipeline (`.github/workflows/ci.yml`) before merging.
+1. **Zero secret commits**: never commit `.env`, `*serviceAccount*.json`, or private cloud credentials. The Firebase web config in `js/firebase-config.js` is the public client config and is safe to commit; database access is controlled by `database.rules.json`.
+2. **Branches**: work on `main` for now; `feature/*` and `fix/*` branches for larger changes.
+3. **CI**: `.github/workflows/ci.yml` runs the syntax check and the test suite on every push and pull request.
 
 ---
 
 ## 📦 Android builds
 
-Signed APKs are published in [SkillSum-Attendance-Releases](https://github.com/Alex0775edu/SkillSum-Attendance-Releases) — the app source itself stays private.
+This repository is the app source. Signed APKs are published in [SkillSum-Attendance-Releases](https://github.com/Alex0775edu/SkillSum-Attendance-Releases).
+
+The latest APK is v1.2.7 (versionCode 11). The Android code here is at versionCode 8 / 1.2.4, so the 1.2.5 and 1.2.7 changes (native daily reminder notifications, notification settings, login page order, mobile label fixes) are not in this repository yet.
 
 ---
 
